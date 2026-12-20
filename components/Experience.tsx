@@ -16,12 +16,17 @@ import type { Look } from "@/lib/jobs";
 import { DEFAULT_FONT, DEFAULT_WOBBLE, FONTS } from "@/lib/fonts";
 
 
+// Shown while the page loads, and (in turn) if the invite is tapped before the rooms are drawn.
+const LOADING = "Stringing the marigolds…";
+const OPENING = ["Lighting the diyas…", "Hanging the garlands…", "Rolling out the red carpet…", "Warming up the dhol…"];
+
 export default function Experience() {
   const [tex, setTex] = useState<BookTextures | null>(null);
   const [room, setRoom] = useState(0); // logical index
   const [open, setOpen] = useState(false);
   const [roomsReady, setRoomsReady] = useState(false); // every room drawn
   const [pending, setPending] = useState(false); // tapped to open before the rooms were drawn
+  const [tick, setTick] = useState(0); // which OPENING message is showing
   const [card, setCard] = useState<string | null>(null); // event key whose invite card is open
   const [story, setStory] = useState(false);
   const writing = card !== null || story;
@@ -82,6 +87,13 @@ export default function Experience() {
     },
     [roomsReady],
   );
+
+  useEffect(() => {
+    if (!pending) return;
+    setTick(0);
+    const id = setInterval(() => setTick((t) => t + 1), 1800);
+    return () => clearInterval(id);
+  }, [pending]);
 
   useEffect(() => {
     if (pending && roomsReady) {
@@ -156,7 +168,7 @@ export default function Experience() {
             <ContactShadows position={[0, -0.04, 0]} scale={5} resolution={512} far={1.4} blur={2.4} opacity={0.32} color="#2a2350" frames={Infinity} />
           </Canvas>
         )}
-        {!tex && <div className="loading">Loading…</div>}
+        {!tex && <div className="loading">{LOADING}</div>}
       </div>
 
       <button
@@ -183,8 +195,8 @@ export default function Experience() {
             <div className="room-mood">{eventByKey(current.name) ? `${fmtDay(eventByKey(current.name)!.start)} · Tap the card` : ""}</div>
           </>
         ) : (
-          <div className="room-mood tap-prompt" key={pending ? "wait" : "tap"}>
-            {pending ? "Opening…" : "Tap to open the invite"}
+          <div className="room-mood tap-prompt" key={pending ? `wait${tick}` : "tap"}>
+            {pending ? OPENING[tick % OPENING.length] : "Tap to open the invite"}
           </div>
         )}
       </footer>
