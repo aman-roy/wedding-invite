@@ -1,11 +1,12 @@
 # unfold
 
-> **Branch `wedding-invite`:** the book as a wedding invitation. Each page is one event (haldi,
-> the party, the wedding, reception) with an invite card pinned in the scene; tap it
-> for the date, venue, dress code, a map link and an add-to-calendar file, and RSVP from the top
-> right. Names, dates and places live in `lib/wedding.ts` (mock data for now), the rooms in
-> `lib/invite.ts`. Personal links: `?to=the%20sharma%20family` writes the guest's name on the cover.
-> RSVPs are only kept in the browser for now.
+> **This repo:** the pop-up book as a wedding invitation for ankiit & mallika. Each page is one
+> event (engagement, haldi, varmala, reception) with an invite card pinned in the scene; tap it for
+> the date, venue, dress code, a map link and an add-to-calendar file. "our story" is top right.
+> Names, dates, places and the story live in `lib/wedding.ts`, the rooms in `lib/invite.ts`, the
+> typeface and line steadiness in `lib/fonts.ts`. Personal links: `?to=the%20sharma%20family`
+> writes the guest's name on the cover; `?font=lora` and `?wobble=1` preview other looks.
+> Publish with `scripts/deploy.sh`.
 
 A journal house: a hand-drawn pop-up book whose rooms fold open one at a time.
 

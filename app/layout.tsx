@@ -1,6 +1,14 @@
 import type { Metadata, Viewport } from "next";
 import "@fontsource/caveat/500.css";
 import "@fontsource/caveat/700.css";
+import "@fontsource/fraunces/500.css";
+import "@fontsource/fraunces/700.css";
+import "@fontsource/lora/500.css";
+import "@fontsource/lora/700.css";
+import "@fontsource/cormorant-garamond/500.css";
+import "@fontsource/cormorant-garamond/700.css";
+import "@fontsource/nunito/500.css";
+import "@fontsource/nunito/700.css";
 import "./globals.css";
 import { WEDDING } from "@/lib/wedding";
 

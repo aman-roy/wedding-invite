@@ -10,6 +10,7 @@ import { G, H, L, N, dirOf, floorApex, focusAngle, focusOf, logicalOf, normalOf,
 import { makePaperMaterial, INK } from "@/lib/paperMaterial";
 import { ROOMS } from "@/lib/invite";
 import { book } from "@/lib/store";
+import { look } from "@/lib/style";
 import type { BookTextures } from "@/lib/textures";
 
 const PAGE_GAP = 0.014; // thickness between pages when the book is shut
@@ -64,7 +65,7 @@ function wobbleRect(seed: number, inset = 0, z = 0, g = G): THREE.Vector3[] {
     const ny = x2 - x1;
     for (let j = 0; j < 16; j++) {
       const t = j / 16;
-      const o = 0.004 * (Math.sin(seed * 3.1 + (s * 16 + j) * 0.7) * 0.6 + Math.sin(seed * 1.7 + (s * 16 + j) * 1.9) * 0.4);
+      const o = 0.004 * look.wobble * (Math.sin(seed * 3.1 + (s * 16 + j) * 0.7) * 0.6 + Math.sin(seed * 1.7 + (s * 16 + j) * 1.9) * 0.4);
       out.push(new THREE.Vector3(x1 + (x2 - x1) * t + nx * o, y1 + (y2 - y1) * t + ny * o, z));
     }
   }
@@ -82,7 +83,7 @@ function writeEdge(arr: Float32Array, offset: number, a: number[], b: number[], 
   const pz = dx / len;
   for (let j = 0; j <= EDGE_STEPS; j++) {
     const t = j / EDGE_STEPS;
-    const o = 0.005 * (Math.sin(seed + j * 0.9) * 0.6 + Math.sin(seed * 2.3 + j * 2.1) * 0.4);
+    const o = 0.005 * look.wobble * (Math.sin(seed + j * 0.9) * 0.6 + Math.sin(seed * 2.3 + j * 2.1) * 0.4);
     const i = (offset + j) * 3;
     arr[i] = a[0] + (b[0] - a[0]) * t + px * o;
     arr[i + 1] = a[1] + (b[1] - a[1]) * t + 0.002;

@@ -4,7 +4,9 @@
 // The site uses the loose pen with a little colour; the other options remain for experiments.
 
 export type Pen = "sketchy" | "clean";
-export const look: { pen: Pen; color: boolean } = { pen: "sketchy", color: true };
+export const look: { pen: Pen; color: boolean; wobble: number; textScale: number } = { pen: "sketchy", color: true, wobble: 1, textScale: 1 };
+// wobble: how shaky every line is (1 = loose hand-drawn, 0 = steady pen).
+// textScale: lettering drawn into the book, relative to the size it was designed at.
 
 /** How far the pastel palette is pulled towards white, so the colour stays a hint. */
 const SOFTEN = 0.25;

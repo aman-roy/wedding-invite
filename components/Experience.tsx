@@ -5,7 +5,7 @@ import { Canvas } from "@react-three/fiber";
 import { ContactShadows } from "@react-three/drei";
 import Book from "./Book";
 import EventCard from "./EventCard";
-import Rsvp from "./Rsvp";
+import Story from "./Story";
 import { WEDDING, eventByKey, fmtDay, setGuest } from "@/lib/wedding";
 import { HandArrow, HandUnderline } from "./Hand";
 import { logicalOf } from "@/lib/fold";
@@ -13,32 +13,41 @@ import { ROOMS } from "@/lib/invite";
 import { book } from "@/lib/store";
 import { buildTextures, type BookTextures } from "@/lib/textures";
 import { look } from "@/lib/style";
+import { DEFAULT_FONT, DEFAULT_WOBBLE, FONTS } from "@/lib/fonts";
 
-const FONT = "Caveat";
 
 export default function Experience() {
   const [tex, setTex] = useState<BookTextures | null>(null);
   const [room, setRoom] = useState(0); // logical index
   const [open, setOpen] = useState(false);
   const [card, setCard] = useState<string | null>(null); // event key whose invite card is open
-  const [rsvp, setRsvp] = useState<string | null>(null); // "" = open, or an event key to pre-tick
-  const writing = card !== null || rsvp !== null;
+  const [story, setStory] = useState(false);
+  const writing = card !== null || story;
   const drag = useRef({ x: 0, startX: 0, active: false });
 
-  // Draw every surface once the handwriting font is ready (loose pen, a little colour).
+  // Draw every surface once the font is ready. ?font=…&wobble=… override the defaults (for
+  // trying out looks; see lib/fonts.ts).
   useEffect(() => {
     let alive = true;
     (async () => {
+      const q = new URLSearchParams(window.location.search);
+      const font = FONTS[q.get("font") ?? ""] ?? FONTS[DEFAULT_FONT];
+      const root = document.documentElement.style;
+      root.setProperty("--hand", `"${font.family}", ${font.fallback}`);
+      root.setProperty("--fsa", font.adjust);
       try {
-        await Promise.all([document.fonts.load(`700 64px ${FONT}`), document.fonts.load(`500 64px ${FONT}`)]);
+        await Promise.all([document.fonts.load(`700 64px "${font.family}"`), document.fonts.load(`500 64px "${font.family}"`)]);
       } catch {
-        /* fall back to whatever cursive font is around */
+        /* fall back to whatever font is around */
       }
       look.pen = "sketchy";
       look.color = true;
+      look.textScale = font.scale;
+      const w = parseFloat(q.get("wobble") ?? "");
+      look.wobble = Number.isFinite(w) ? Math.min(1, Math.max(0, w)) : DEFAULT_WOBBLE;
       // a personal link: ?to=the%20sharma%20family puts their name on the cover
       setGuest(new URLSearchParams(window.location.search).get("to") ?? "");
-      if (alive) setTex(buildTextures(`${FONT}, cursive`));
+      if (alive) setTex(buildTextures(`"${font.family}", ${font.fallback}`));
     })();
     return () => {
       alive = false;
@@ -107,8 +116,8 @@ export default function Experience() {
           {WEDDING.initials}
           <HandUnderline />
         </div>
-        <button className={`hand-btn rsvp-btn ${writing ? "is-hidden" : ""}`} onClick={() => setRsvp("")}>
-          rsvp
+        <button className={`hand-btn story-btn ${writing ? "is-hidden" : ""}`} onClick={() => setStory(true)}>
+          our story
         </button>
       </header>
 
@@ -162,14 +171,9 @@ export default function Experience() {
             setCard(null);
             book.zoomTarget = 0;
           }}
-          onRsvp={() => {
-            setRsvp(card);
-            setCard(null);
-            book.zoomTarget = 0;
-          }}
         />
       )}
-      {rsvp !== null && <Rsvp preselect={rsvp || undefined} onClose={() => setRsvp(null)} />}
+      {story && <Story onClose={() => setStory(false)} />}
     </main>
   );
 }

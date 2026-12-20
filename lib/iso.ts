@@ -62,7 +62,7 @@ export class Iso {
     if (look.pen === "clean") return { mask: true, w: 2, rough: 0.35, overshoot: 0, ...o };
     // a lighter, looser hand: thinner line, more wobble, ends that run past the corners
     const s = this.s!;
-    return { mask: true, rough: 1.15, overshoot: 0.05, ...o, w: (o.w ?? 2) * 0.82, alpha: (o.alpha ?? 1) * (0.72 + s.r() * 0.28) };
+    return { mask: true, rough: 1.15, overshoot: 0.05, ...o, w: (o.w ?? 2) * 0.82, alpha: (o.alpha ?? 1) * (1 - (0.28 - s.r() * 0.28) * look.wobble) };
   }
 
   /** Nudge each vertex a touch so corners don't meet perfectly (sketchy pen only). */
@@ -70,7 +70,7 @@ export class Iso {
     // curves (many points) keep their shape; only straight-edged outlines get loose corners
     if (look.pen === "clean" || !this.s || q.length > 8) return q;
     const s = this.s;
-    const a = 0.0035;
+    const a = 0.0035 * look.wobble;
     return q.map(([x, y]) => [x + (s.r() - 0.5) * 2 * a, y + (s.r() - 0.5) * 2 * a] as Pt);
   }
 

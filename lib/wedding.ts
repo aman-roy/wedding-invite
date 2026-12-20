@@ -21,7 +21,11 @@ export const WEDDING = {
   initials: "a & m",
   city: "pathankot & pune",
   hosts: "together with their families",
-  rsvpBy: "15 jan 2027",
+  // "our story": a few short chapters. PLACEHOLDER until the couple sends theirs.
+  story: [
+    { title: "two families", text: "she grew up in punjab, he grew up in bihar." },
+    { title: "and then", text: "the rest of the story is coming soon." },
+  ] as { title: string; text: string }[],
   events: [
     {
       key: "engagement",

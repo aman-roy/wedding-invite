@@ -1,4 +1,5 @@
 // A tiny hand-drawn renderer for 2D canvases.
+import { look } from "./style";
 //
 // Every surface is drawn on three canvases:
 //   ink  – blue-pen line art (only alpha is used)
@@ -55,7 +56,7 @@ export class Sketch {
     const c = this.ink;
     const ph1 = this.r() * 100;
     const ph2 = this.r() * 100;
-    const amp = 1.5 * rough * this.k;
+    const amp = 1.5 * rough * this.k * look.wobble;
     c.save();
     c.globalAlpha = alpha;
     c.strokeStyle = "#000";
@@ -72,8 +73,8 @@ export class Sketch {
       const nx = -dy / len;
       const ny = dx / len;
       const n = Math.max(2, Math.ceil(len / (7 * this.k)));
-      const t0 = s === 0 && !closed ? -overshoot : 0;
-      const t1 = s === pts.length - 2 && !closed ? 1 + overshoot : 1;
+      const t0 = s === 0 && !closed ? -overshoot * look.wobble : 0;
+      const t1 = s === pts.length - 2 && !closed ? 1 + overshoot * look.wobble : 1;
       for (let j = 0; j <= n; j++) {
         const t = t0 + ((t1 - t0) * j) / n;
         const d = dist + t * len;
@@ -82,7 +83,7 @@ export class Sketch {
       }
       dist += len;
     }
-    const lw = w * this.k * (0.9 + this.r() * 0.25);
+    const lw = w * this.k * (0.9 + this.r() * 0.25 * look.wobble + 0.125 * (1 - look.wobble));
     const trace = (ctx: CanvasRenderingContext2D) => {
       ctx.beginPath();
       path.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
@@ -310,7 +311,7 @@ export class Sketch {
     c.fillStyle = "#000";
     c.textAlign = o.align ?? "center";
     c.textBaseline = "middle";
-    c.font = `${o.weight ?? 700} ${size * this.S}px ${this.fontFamily}`;
+    c.font = `${o.weight ?? 700} ${size * look.textScale * this.S}px ${this.fontFamily}`;
     const [px, py] = this.px([x, y]);
     c.translate(px, py);
     c.rotate(o.rotate ?? 0);

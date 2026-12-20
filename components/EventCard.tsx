@@ -13,7 +13,7 @@ function downloadIcs(ev: WeddingEvent) {
 }
 
 /** The invite card for one event, held up close: date, time, place, what to wear. */
-export default function EventCard({ ev, onClose, onRsvp }: { ev: WeddingEvent; onClose: () => void; onRsvp: () => void }) {
+export default function EventCard({ ev, onClose }: { ev: WeddingEvent; onClose: () => void }) {
   const [leaving, setLeaving] = useState(false);
   const close = () => {
     setLeaving(true);
@@ -64,9 +64,6 @@ export default function EventCard({ ev, onClose, onRsvp }: { ev: WeddingEvent; o
             </a>
             <button className="ev-stamp" onClick={() => downloadIcs(ev)}>
               add to calendar
-            </button>
-            <button className="ev-stamp ev-rsvp" onClick={onRsvp}>
-              rsvp
             </button>
           </div>
         </div>
