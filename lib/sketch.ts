@@ -7,7 +7,6 @@ import { look } from "./style";
 //   mask – which pixels are paper at all (used for pop-up cut-outs)
 // bake() packs them into one RGBA texture: rgb = wash, a = mask ? 0.5 + ink/2 : 0.
 
-import * as THREE from "three";
 
 export type Pt = [number, number];
 export type RNG = () => number;
@@ -428,13 +427,17 @@ export class Sketch {
 
 // ---------------------------------------------------------------------------
 
-type Scratch = { ink: HTMLCanvasElement; wash: HTMLCanvasElement; mask: HTMLCanvasElement; tmp: HTMLCanvasElement; tmp2: HTMLCanvasElement };
+// Works on the page (HTMLCanvasElement) and in a worker (OffscreenCanvas).
+type Canvas = HTMLCanvasElement | OffscreenCanvas;
+type Ctx = CanvasRenderingContext2D;
+type Scratch = { ink: Canvas; wash: Canvas; mask: Canvas; tmp: Canvas; tmp2: Canvas };
 const scratch = new Map<number, Scratch>();
 
 function getScratch(size: number): Scratch {
   let s = scratch.get(size);
   if (!s) {
-    const mk = () => {
+    const mk = (): Canvas => {
+      if (typeof document === "undefined") return new OffscreenCanvas(size, size);
       const c = document.createElement("canvas");
       c.width = c.height = size;
       return c;
@@ -445,8 +448,10 @@ function getScratch(size: number): Scratch {
   return s;
 }
 
-function dilate(src: HTMLCanvasElement, dst: HTMLCanvasElement, r: number) {
-  const c = dst.getContext("2d")!;
+const ctx = (c: Canvas, o?: CanvasRenderingContext2DSettings) => c.getContext("2d", o) as unknown as Ctx;
+
+function dilate(src: Canvas, dst: Canvas, r: number) {
+  const c = ctx(dst);
   c.clearRect(0, 0, dst.width, dst.height);
   for (const rr of [r * 0.5, r]) for (let i = 0; i < 16; i++) {
     const a = (i / 16) * Math.PI * 2;
@@ -459,7 +464,7 @@ function dilate(src: HTMLCanvasElement, dst: HTMLCanvasElement, r: number) {
 function cutOut(sc: Scratch, size: number, r: number) {
   dilate(sc.mask, sc.tmp, r); // outer edge of the paper
   dilate(sc.mask, sc.tmp2, Math.max(1, r - 3 * (size / 768))); // just inside it
-  const rim = sc.tmp2.getContext("2d")!;
+  const rim = ctx(sc.tmp2);
   // rim = outer − inner, tinted
   rim.globalCompositeOperation = "xor";
   rim.drawImage(sc.tmp, 0, 0);
@@ -467,25 +472,29 @@ function cutOut(sc: Scratch, size: number, r: number) {
   rim.fillStyle = "rgba(130, 122, 170, 0.3)";
   rim.fillRect(0, 0, size, size);
   rim.globalCompositeOperation = "source-over";
-  const w = sc.wash.getContext("2d")!;
+  const w = ctx(sc.wash);
   w.save();
   w.globalCompositeOperation = "multiply";
   w.drawImage(sc.tmp2, 0, 0);
   w.restore();
-  const m = sc.mask.getContext("2d")!;
+  const m = ctx(sc.mask);
   m.clearRect(0, 0, size, size);
   m.drawImage(sc.tmp, 0, 0);
 }
 
+export type Marks = Record<string, [number, number, number, number]>;
+export type Baked = { size: number; data: Uint8Array; marks: Marks };
+
 /**
- * Draw a surface and pack it into a single texture.
+ * Draw a surface and pack it into one RGBA buffer, ready for a texture: rgb = the colour wash,
+ * a = 0 off the paper, else 128 + ink/2. Rows are flipped (canvas y-down → uv v-up).
  * full=true marks every pixel as paper (walls, floors); pop-ups leave it to their shapes.
  */
-export function bake(size: number, seed: number, font: string, full: boolean, draw: (s: Sketch) => void, halo = 0): THREE.DataTexture {
+export function bakeData(size: number, seed: number, font: string, full: boolean, draw: (s: Sketch) => void, halo = 0): Baked {
   const sc = getScratch(size);
-  const ink = sc.ink.getContext("2d", { willReadFrequently: true })!;
-  const wash = sc.wash.getContext("2d", { willReadFrequently: true })!;
-  const mask = sc.mask.getContext("2d", { willReadFrequently: true })!;
+  const ink = ctx(sc.ink, { willReadFrequently: true });
+  const wash = ctx(sc.wash, { willReadFrequently: true });
+  const mask = ctx(sc.mask, { willReadFrequently: true });
   ink.clearRect(0, 0, size, size);
   mask.clearRect(0, 0, size, size);
   wash.globalCompositeOperation = "source-over";
@@ -503,7 +512,6 @@ export function bake(size: number, seed: number, font: string, full: boolean, dr
   const W = wash.getImageData(0, 0, size, size).data;
   const M = mask.getImageData(0, 0, size, size).data;
   const out = new Uint8Array(size * size * 4);
-  // DataTextures are not flipped on upload, so flip rows here (canvas y-down → uv v-up).
   for (let y = 0; y < size; y++) {
     const src = y * size * 4;
     const dst = (size - 1 - y) * size * 4;
@@ -516,12 +524,5 @@ export function bake(size: number, seed: number, font: string, full: boolean, dr
       out[o + 3] = M[i + 3] > 127 ? 128 + (I[i + 3] >> 1) : 0;
     }
   }
-  const tex = new THREE.DataTexture(out, size, size, THREE.RGBAFormat);
-  tex.userData.marks = s.marks;
-  tex.generateMipmaps = true;
-  tex.minFilter = THREE.LinearMipmapLinearFilter;
-  tex.magFilter = THREE.LinearFilter;
-  tex.anisotropy = 4;
-  tex.needsUpdate = true;
-  return tex;
+  return { size, data: out, marks: s.marks };
 }

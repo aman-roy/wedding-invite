@@ -150,7 +150,7 @@ function Hotspot({ hot, room, onPick }: { hot: Hot; room: number; onPick: (spot:
 
 const marksOf = (t: THREE.Texture): Record<string, Rect> => (t.userData.marks as Record<string, Rect>) ?? {};
 
-export default function Book({ tex, onSpot }: { tex: BookTextures; onSpot: (room: number, spot: string) => void }) {
+export default function Book({ tex, version, onSpot }: { tex: BookTextures; version: number; onSpot: (room: number, spot: string) => void }) {
   const { camera, size } = useThree();
 
   // ---- static pieces ------------------------------------------------------
@@ -218,7 +218,9 @@ export default function Book({ tex, onSpot }: { tex: BookTextures; onSpot: (room
       });
     }
     return { front, back, cards };
-  }, [tex]);
+    // version bumps once the rooms are drawn and their clickable spots are known
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tex, version]);
   const pick = (p: number) => (spot: string) => onSpot(logicalOf(p), spot);
 
   const outlines = useMemo(() => Array.from({ length: N + 1 }, (_, k) => wobbleRect(k + 1)), []);

@@ -6,13 +6,13 @@ import { ContactShadows } from "@react-three/drei";
 import Book from "./Book";
 import EventCard from "./EventCard";
 import Story from "./Story";
-import { WEDDING, eventByKey, fmtDay, setGuest } from "@/lib/wedding";
-import { HandArrow, HandUnderline } from "./Hand";
+import { eventByKey, fmtDay } from "@/lib/wedding";
+import { HandArrow } from "./Hand";
 import { logicalOf } from "@/lib/fold";
 import { ROOMS } from "@/lib/invite";
 import { book } from "@/lib/store";
-import { buildTextures, type BookTextures } from "@/lib/textures";
-import { look } from "@/lib/style";
+import { bakeCovers, bakeRooms, emptyTextures, type BookTextures } from "@/lib/textures";
+import type { Look } from "@/lib/jobs";
 import { DEFAULT_FONT, DEFAULT_WOBBLE, FONTS } from "@/lib/fonts";
 
 
@@ -20,15 +20,19 @@ export default function Experience() {
   const [tex, setTex] = useState<BookTextures | null>(null);
   const [room, setRoom] = useState(0); // logical index
   const [open, setOpen] = useState(false);
+  const [roomsReady, setRoomsReady] = useState(false); // every room drawn
+  const [pending, setPending] = useState(false); // tapped to open before the rooms were drawn
   const [card, setCard] = useState<string | null>(null); // event key whose invite card is open
   const [story, setStory] = useState(false);
   const writing = card !== null || story;
   const drag = useRef({ x: 0, startX: 0, active: false });
 
-  // Draw every surface once the font is ready. ?font=…&wobble=… override the defaults (for
-  // trying out looks; see lib/fonts.ts).
+  // Draw the covers as soon as the font is ready, show the closed book, then draw the rooms in
+  // the background while the guest looks at the cover. ?font=…&wobble=… override the defaults
+  // (for trying out looks; see lib/fonts.ts).
   useEffect(() => {
     let alive = true;
+    let cancel = () => {};
     (async () => {
       const q = new URLSearchParams(window.location.search);
       const font = FONTS[q.get("font") ?? ""] ?? FONTS[DEFAULT_FONT];
@@ -40,17 +44,26 @@ export default function Experience() {
       } catch {
         /* fall back to whatever font is around */
       }
-      look.pen = "sketchy";
-      look.color = true;
-      look.textScale = font.scale;
+      if (!alive) return;
       const w = parseFloat(q.get("wobble") ?? "");
-      look.wobble = Number.isFinite(w) ? Math.min(1, Math.max(0, w)) : DEFAULT_WOBBLE;
-      // a personal link: ?to=the%20sharma%20family puts their name on the cover
-      setGuest(new URLSearchParams(window.location.search).get("to") ?? "");
-      if (alive) setTex(buildTextures(`"${font.family}", ${font.fallback}`));
+      const lk: Look = {
+        font: `"${font.family}", ${font.fallback}`,
+        wobble: Number.isFinite(w) ? Math.min(1, Math.max(0, w)) : DEFAULT_WOBBLE,
+        textScale: font.scale,
+        // a personal link: ?to=the%20sharma%20family puts their name on the cover
+        guest: q.get("to") ?? "",
+      };
+      const t = emptyTextures();
+      bakeCovers(t, lk);
+      setTex(t);
+      // let the cover appear first
+      setTimeout(() => {
+        if (alive) cancel = bakeRooms(t, lk, font.family, () => alive && setRoomsReady(true));
+      }, 60);
     })();
     return () => {
       alive = false;
+      cancel();
     };
   }, []);
 
@@ -61,17 +74,27 @@ export default function Experience() {
     setRoom(logicalOf(book.target));
   }, []);
 
-  const setBookOpen = useCallback((v: boolean) => {
-    book.openTarget = v ? 1 : 0;
-    setOpen(v);
-  }, []);
+  const setBookOpen = useCallback(
+    (v: boolean) => {
+      if (v && !roomsReady) return setPending(true); // opens as soon as the rooms are drawn
+      book.openTarget = v ? 1 : 0;
+      setOpen(v);
+    },
+    [roomsReady],
+  );
+
+  useEffect(() => {
+    if (pending && roomsReady) {
+      setPending(false);
+      setBookOpen(true);
+    }
+  }, [pending, roomsReady, setBookOpen]);
 
   useEffect(() => {
     const onKey = (ev: KeyboardEvent) => {
-      if (writing) return; // the journal sheet handles its own keys
+      if (writing || !tex) return; // cards handle their own keys; nothing to open while loading
       if (ev.key === "ArrowRight") {
-        if (!open) setBookOpen(true);
-        else step(1);
+        if (open) step(1);
       } else if (ev.key === "ArrowLeft") {
         if (open) step(-1);
       } else if (ev.key === "Enter" || ev.key === " ") {
@@ -80,10 +103,11 @@ export default function Experience() {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [open, step, setBookOpen, writing]);
+  }, [open, step, setBookOpen, writing, tex]);
 
   // Drag sideways to page through: content follows your finger.
   const onDown = (ev: React.PointerEvent) => {
+    if (!tex) return;
     drag.current = { x: ev.clientX, startX: ev.clientX, active: true };
     (ev.target as HTMLElement).setPointerCapture?.(ev.pointerId);
     if (open) book.dragging = true;
@@ -112,11 +136,7 @@ export default function Experience() {
   return (
     <main className="stage">
       <header className="topbar">
-        <div className="wordmark">
-          {WEDDING.initials}
-          <HandUnderline />
-        </div>
-        <button className={`hand-btn story-btn ${writing ? "is-hidden" : ""}`} onClick={() => setStory(true)}>
+        <button className={`hand-btn story-btn ${open && !writing ? "" : "is-hidden"}`} onClick={() => setStory(true)} tabIndex={open ? 0 : -1}>
           Our story
         </button>
       </header>
@@ -126,6 +146,7 @@ export default function Experience() {
           <Canvas orthographic flat linear dpr={[1, 2]} camera={{ position: [0, 2, 10], zoom: 200, near: 0.1, far: 100 }} gl={{ alpha: true, antialias: true }}>
             <Book
               tex={tex}
+              version={roomsReady ? 1 : 0}
               onSpot={(li) => {
                 // move in on the invite card, then hold it up close
                 book.zoomTarget = 1;
@@ -135,11 +156,11 @@ export default function Experience() {
             <ContactShadows position={[0, -0.04, 0]} scale={5} resolution={512} far={1.4} blur={2.4} opacity={0.32} color="#2a2350" frames={Infinity} />
           </Canvas>
         )}
-        {!tex && <div className="loading">Unfolding…</div>}
+        {!tex && <div className="loading">Loading…</div>}
       </div>
 
       <button
-        className={`arrow arrow-left ${open ? "" : "is-off"} ${writing ? "is-hidden" : ""}`}
+        className={`arrow arrow-left ${open && !writing ? "" : "is-hidden"}`}
         aria-label="Previous room"
         onClick={() => step(-1)}
         disabled={!open}
@@ -147,21 +168,24 @@ export default function Experience() {
         <HandArrow flip />
       </button>
       <button
-        className={`arrow arrow-right ${writing ? "is-hidden" : ""}`}
-        aria-label={open ? "Next room" : "Open the book"}
-        onClick={() => (open ? step(1) : setBookOpen(true))}
+        className={`arrow arrow-right ${open && !writing ? "" : "is-hidden"}`}
+        aria-label="Next room"
+        onClick={() => step(1)}
+        disabled={!open}
       >
         <HandArrow />
       </button>
 
       <footer className="caption">
-        {open ? (
+        {!tex ? null : open ? (
           <>
             <div className="room-name">{eventByKey(current.name)?.name ?? current.name}</div>
             <div className="room-mood">{eventByKey(current.name) ? `${fmtDay(eventByKey(current.name)!.start)} · Tap the card` : ""}</div>
           </>
         ) : (
-          <div className="room-mood">You&apos;re invited · Tap the cover to open</div>
+          <div className="room-mood tap-prompt" key={pending ? "wait" : "tap"}>
+            {pending ? "Opening…" : "Tap to open the invite"}
+          </div>
         )}
       </footer>
       {card && eventByKey(card) && (

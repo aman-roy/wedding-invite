@@ -2,7 +2,7 @@
   --ink: #c4161c;
   --ink-soft: rgba(196, 22, 28, 0.55);
   --paper: #ecebe7;
-  --hand: "Caveat", cursive;
+  --hand: "Fraunces", Georgia, serif;
 }
 
 * {
@@ -977,6 +977,30 @@ textarea {
   display: flex;
   align-items: center;
   justify-content: space-between;
+}
+
+.topbar {
+  justify-content: flex-end;
+  min-height: 62px;
+}
+
+.tap-prompt {
+  font-size: 24px;
+  opacity: 0.85;
+  animation: fade-in 0.8s ease both, breathe 2.4s ease-in-out 0.8s infinite;
+}
+
+.room-name,
+.room-mood {
+  animation: fade-in 0.6s ease both;
+}
+
+@keyframes fade-in {
+  from { opacity: 0; transform: translateY(6px); }
+}
+
+@keyframes breathe {
+  50% { opacity: 0.5; }
 }
 
 .story-btn {

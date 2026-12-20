@@ -9,12 +9,3 @@ export function HandArrow({ flip = false }: { flip?: boolean }) {
     </svg>
   );
 }
-
-export function HandUnderline() {
-  return (
-    <svg className="underline" viewBox="0 0 120 14" preserveAspectRatio="none" aria-hidden="true">
-      <path d="M2 9 C 30 5, 70 11, 118 6" />
-      <path d="M8 12 C 40 9, 80 13, 112 10" opacity="0.5" />
-    </svg>
-  );
-}
