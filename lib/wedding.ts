@@ -11,11 +11,15 @@ export type WeddingEvent = {
   dress: string;
 };
 
-// PLACEHOLDER DETAILS: names, dates and venues below are stand-ins until the real ones arrive.
+// Names, dates and venues are real; taglines and dress codes are still stand-ins.
+// End times aren't known yet: they're guesses, used only by the add-to-calendar file.
+const EMERALD = { venue: "emerald luxury banquet hall", address: "downtown 44, dadwal, pathankot, punjab" };
+const GREEN_GATE = { venue: "the green gate resort", address: "dhokalwadi, mulshi, pune" };
+
 export const WEDDING = {
-  couple: ["simran", "rahul"] as const,
-  initials: "s & r",
-  city: "new delhi",
+  couple: ["ankiit", "mallika"] as const,
+  initials: "a & m",
+  city: "pathankot & pune",
   hosts: "together with their families",
   rsvpBy: "15 jan 2027",
   events: [
@@ -23,40 +27,36 @@ export const WEDDING = {
       key: "engagement",
       name: "engagement",
       tagline: "two rings, one promise",
-      start: "2027-02-10T18:30",
-      end: "2027-02-10T22:30",
-      venue: "the garden, the grand regal",
-      address: "the grand regal, chattarpur, new delhi",
+      start: "2027-01-25T17:00",
+      end: "2027-01-25T21:00",
+      ...EMERALD,
       dress: "indo-western, jewel tones",
     },
     {
       key: "haldi",
       name: "haldi",
       tagline: "come get a little yellow",
-      start: "2027-02-11T10:00",
-      end: "2027-02-11T13:00",
-      venue: "the courtyard, the grand regal",
-      address: "the grand regal, chattarpur, new delhi",
+      start: "2027-02-10T12:00",
+      end: "2027-02-10T15:00",
+      ...GREEN_GATE,
       dress: "yellow, and clothes you don't mind ruining",
     },
     {
       key: "varmala",
       name: "varmala",
       tagline: "a garland each, and forever",
-      start: "2027-02-12T19:30",
-      end: "2027-02-12T23:30",
-      venue: "the lawns, the grand regal",
-      address: "the grand regal, chattarpur, new delhi",
+      start: "2027-02-10T17:00",
+      end: "2027-02-10T19:30",
+      ...GREEN_GATE,
       dress: "traditional, reds and golds welcome",
     },
     {
       key: "reception",
       name: "reception",
       tagline: "dinner, cake and one last dance",
-      start: "2027-02-14T20:00",
-      end: "2027-02-14T23:59",
-      venue: "the grand ballroom, the grand regal",
-      address: "the grand regal, chattarpur, new delhi",
+      start: "2027-02-10T20:00",
+      end: "2027-02-10T23:59",
+      ...GREEN_GATE,
       dress: "black tie, ivory and champagne",
     },
   ] satisfies WeddingEvent[],
