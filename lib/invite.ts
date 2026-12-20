@@ -7,6 +7,7 @@ import { look, tint } from "./style";
 import type { Room } from "./rooms";
 import { F, almondLeaf, cloud, fairyLights, flower, planks, scallopRug, soft, sparkle, tapedPhoto, tiles } from "./rooms";
 import { WEDDING, fmtDay, fmtTime, getGuest, type WeddingEvent } from "./wedding";
+import { people, type Person } from "./people";
 
 const MARIGOLD = ["#f4a43b", "#f7c948", "#f08a3c"];
 const LEAF = "#bfe0b0";
@@ -132,6 +133,61 @@ function cushion(iso: Iso, x: number, y: number, size: number, color: string) {
   iso.at([x + size / 2, y + size / 2, 0.05], (s, [px, py], u) => s.circle(px, py, 0.008 * u, { w: 1.4, mask: true }));
 }
 
+/** A soft shadow on the floor under everyone standing on it. */
+function footShadows(s: Sketch, list: Person[]) {
+  for (const p of list) if (!p.z) s.shadow(s.ellipsePts(...F(p.at[0] - 0.012, p.at[1] - 0.012), p.child ? 0.035 : 0.055, p.child ? 0.035 : 0.055), 0.2, 9);
+}
+
+// ---------------------------------------------------------------------------
+// the people: the couple and a few guests in every room (drawn by lib/people.ts).
+// Hands are [x, y] in body heights from the feet; the first is the reader's left hand.
+
+const IVORY = "#fff3dc";
+
+/** Engagement: the rings go on, the family claps, the dhol starts. */
+const ENG_CROWD: Person[] = [
+  { at: [0.66, 0.5], wear: "kurta", top: IVORY, bottom: "#fffaf0", vest: "#5b6aa8", head: "short", arms: [null, [0.2, 0.47]], groom: true },
+  { at: [0.78, 0.38], wear: "lehenga", top: "#3fa79b", bottom: "#56b8a6", accent: "#f7d98a", head: "bun", arms: [[-0.2, 0.47], null], bride: true, skin: 2, h: 0.4 },
+  { at: [0.92, 0.2], wear: "kurta", top: "#f7c948", bottom: "#fffaf0", head: "turban", hat: "#f08a3c", moustache: true, dhol: true, skin: 1 },
+  { at: [0.2, 0.86], wear: "saree", top: "#f7d98a", bottom: "#b98ad6", accent: "#d9b5ea", head: "bun", arms: [[-0.04, 0.56], [0.05, 0.57]], skin: 1, h: 0.39 },
+  { at: [0.36, 0.84], wear: "kurta", top: "#cfe0f7", bottom: "#fffaf0", vest: "#d9435c", head: "short", grey: true, moustache: true, arms: [null, [0.2, 0.86]] },
+  { at: [0.62, 0.94], wear: "lehenga", top: "#f7c948", bottom: "#f4a43b", child: true, arms: [[-0.2, 0.74], [0.2, 0.74]], hold: [1, "petals"], skin: 2 },
+];
+
+/** Haldi: the bride on the swing, everyone else with yellow hands. */
+const HALDI_SWING: Person[] = [
+  { at: [0.39, 0.48], z: 0.23, wear: "lehenga", top: "#fffaf0", bottom: "#f6c445", head: "plait", sitting: true, bride: true, haldi: true, skin: 2, h: 0.4, arms: [[-0.1, 0.36], [0.1, 0.36]] },
+  { at: [0.54, 0.3], wear: "saree", top: "#f7a8a0", bottom: "#f08a3c", accent: "#f7c08a", head: "bun", arms: [[-0.33, 0.8], [0.15, 0.52]], hold: [1, "bowl"], haldi: true, skin: 1, h: 0.4 },
+];
+const HALDI_CROWD: Person[] = [
+  { at: [0.28, 0.88], wear: "lehenga", top: "#fffaf0", bottom: "#f7a8a0", accent: "#f7d77a", head: "plait", arms: [null, [0.17, 0.6]], hold: [1, "bowl"], haldi: true, h: 0.4 },
+  { at: [0.95, 0.3], wear: "kurta", top: "#fffaf0", bottom: "#fffaf0", head: "short", arms: [[-0.2, 0.9], [0.2, 0.9]], groom: true, haldi: true },
+  { at: [0.54, 0.92], wear: "kurta", top: "#f7d77a", bottom: "#fffaf0", head: "short", child: true, arms: [[-0.22, 0.72], [0.22, 0.72]], haldi: true, skin: 1 },
+];
+
+/** Varmala: the couple garlanded on the stage, guests either side of the aisle. */
+const VAR_STAGE: Person[] = [
+  { at: [0.25, 0.6], z: 0.072, wear: "kurta", top: "#fbefd9", bottom: "#fffaf0", head: "turban", hat: "#d9435c", stole: true, accent: "#e85d75", garland: true, groom: true, arms: [null, [0.2, 0.56]] },
+  { at: [0.27, 0.41], z: 0.072, wear: "lehenga", top: "#d9435c", bottom: "#d9435c", accent: "#f7b9c8", head: "veil", garland: true, bride: true, skin: 2, h: 0.4, arms: [[-0.17, 0.4], null] },
+];
+const VAR_CROWD: Person[] = [
+  { at: [0.42, 0.86], wear: "saree", top: "#f7d98a", bottom: "#3fa79b", accent: "#8fd0c4", head: "bun", arms: [null, [0.2, 0.9]], hold: [1, "petals"], skin: 1, h: 0.4 },
+  { at: [0.6, 0.82], wear: "kurta", top: "#cfe0f7", bottom: "#fffaf0", vest: "#5b6aa8", head: "short", moustache: true, arms: [[-0.03, 0.56], [0.04, 0.57]] },
+  { at: [0.62, 0.24], wear: "saree", top: "#f7c948", bottom: "#b98ad6", accent: "#d9b5ea", head: "bun", grey: true, arms: [[-0.2, 0.9], null], hold: [0, "petals"], h: 0.38 },
+  { at: [0.95, 0.28], wear: "kurta", top: "#f7c948", bottom: "#fffaf0", head: "turban", hat: "#f08a3c", moustache: true, dhol: true, skin: 1 },
+];
+
+/** Reception: one last dance, glasses raised. */
+const REC_DANCE: Person[] = [
+  { at: [0.34, 0.42], wear: "suit", top: "#6a7299", bottom: "#6a7299", accent: "#f7ccd6", head: "short", groom: true, arms: [null, [0.2, 0.52]] },
+  { at: [0.46, 0.3], wear: "lehenga", top: "#f5e3b0", bottom: "#f3b9c6", accent: "#fbefd9", head: "bun", bride: true, skin: 2, h: 0.4, arms: [[-0.2, 0.5], null] },
+];
+const REC_CROWD: Person[] = [
+  { at: [0.9, 0.56], wear: "saree", top: "#f5e3b0", bottom: "#8fb5e8", accent: "#c5daf5", head: "plait", arms: [[-0.18, 0.72], null], hold: [0, "glass"], skin: 1, h: 0.4 },
+  { at: [0.97, 0.4], wear: "suit", top: "#a9a3b8", bottom: "#a9a3b8", accent: "#d9435c", head: "short", grey: true, moustache: true, arms: [null, [0.19, 0.76]], hold: [1, "glass"] },
+  { at: [0.8, 0.82], wear: "suit", top: "#cfe0f7", bottom: "#8a93b8", accent: "#f4a43b", head: "short", child: true, arms: [[-0.2, 0.74], [0.2, 0.74]] },
+];
+
 // ---------------------------------------------------------------------------
 // the rooms
 
@@ -243,7 +299,8 @@ const haldi: Room = {
     s.stroke(s.ellipsePts(cx, cy, 0.155, 0.08), { closed: true, w: 1.3 });
     s.blob(cx, cy, 0.014, 0.008, tint(HALDI.pot), { w: 1.3 });
     s.shadow([F(0.28, 0.24), F(0.46, 0.24), F(0.46, 0.7), F(0.28, 0.7)], 0.2, 14);
-    s.shadow(s.ellipsePts(...F(0.7, 0.14), 0.1, 0.06), 0.2, 12);
+    s.shadow(s.ellipsePts(...F(0.58, 0.09), 0.09, 0.06), 0.2, 12);
+    footShadows(s, [HALDI_SWING[1], ...HALDI_CROWD]);
     petals(s, 50);
   },
   popups: isoLayers([
@@ -269,9 +326,9 @@ const haldi: Room = {
         s.blob(x, y - 0.02 * u, 0.02 * u, 0.017 * u, tint(MARIGOLD[1]), { w: 1.3, mask: true });
       });
       // a brass urli by the right wall, with flowers floating in it
-      iso.cyl(0.7, 0.14, 0, 0.06, 0.05, WHITE, { r2: 0.1, color: HALDI.brass });
-      iso.disc(0.7, 0.14, 0.05, 0.085, tint(HALDI.water), { w: 1.3 });
-      iso.at([0.7, 0.14, 0.05], (s, [x, y], u) => {
+      iso.cyl(0.58, 0.09, 0, 0.055, 0.05, WHITE, { r2: 0.088, color: HALDI.brass });
+      iso.disc(0.58, 0.09, 0.05, 0.074, tint(HALDI.water), { w: 1.3 });
+      iso.at([0.58, 0.09, 0.05], (s, [x, y], u) => {
         for (const [dx, dy, c] of [
           [-0.04, 0, MARIGOLD[0]],
           [0.03, -0.01, "#f7a8a0"],
@@ -315,7 +372,11 @@ const haldi: Room = {
       iso.box(A - 0.04, S0 + 0.01, SZ + 0.03, 0.09, S1 - S0 - 0.02, 0.03, WHITE, { color: HALDI.accent });
       iso.box(A - 0.04, S0 + 0.03, SZ + 0.06, 0.03, 0.08, 0.07, WHITE, { color: HALDI.cushion });
       iso.box(A - 0.04, S1 - 0.11, SZ + 0.06, 0.03, 0.08, 0.07, WHITE, { color: MARIGOLD[1] });
+      // the bride on the swing
+      people(iso, [HALDI_SWING[0]]);
       post(B1);
+      // an aunt reaching over with a handful of haldi
+      people(iso, [HALDI_SWING[1]]);
     },
     (iso) => {
       // a brass thali with bowls of haldi paste, rose water and petals
@@ -335,6 +396,7 @@ const haldi: Room = {
         s.blob(x, y - 0.024 * u, 0.015 * u, 0.015 * u, tint("#c9a27a"), { w: 1.3, mask: true });
       });
     },
+    (iso) => people(iso, HALDI_CROWD),
   ]),
 };
 
@@ -482,7 +544,8 @@ const reception: Room = {
       }
     s.shadow(s.ellipsePts(...F(0.14, 0.14), 0.1, 0.1), 0.22, 14);
     s.shadow([F(0.04, 0.34), F(0.2, 0.34), F(0.2, 0.66), F(0.04, 0.66)], 0.22, 14);
-    s.shadow(s.ellipsePts(...F(0.62, 0.74), 0.17, 0.14), 0.22, 16);
+    s.shadow(s.ellipsePts(...F(0.42, 0.78), 0.17, 0.14), 0.22, 16);
+    footShadows(s, [...REC_DANCE, ...REC_CROWD]);
   },
   popups: isoLayers([
     (iso) => {
@@ -507,8 +570,8 @@ const reception: Room = {
       iso.box(0.08, 0.4, 0.12, 0.05, 0.1, 0.08, WHITE, { color: REC.blush });
       iso.box(0.08, 0.53, 0.12, 0.05, 0.1, 0.08, WHITE, { color: REC.champagne });
       // a champagne tower on a little round table by the right wall
-      iso.cyl(0.42, 0.12, 0, 0.07, 0.2, WHITE, { r2: 0.07, color: REC.cloth });
-      iso.at([0.42, 0.12, 0.2], (s, [x, y], u) => {
+      iso.cyl(0.52, 0.1, 0, 0.07, 0.2, WHITE, { r2: 0.07, color: REC.cloth });
+      iso.at([0.52, 0.1, 0.2], (s, [x, y], u) => {
         const coupe = (cx: number, cy: number) => {
           const bowl: Pt[] = [[cx - 0.016 * u, cy - 0.022 * u], [cx + 0.016 * u, cy - 0.022 * u], [cx + 0.004 * u, cy - 0.008 * u], [cx - 0.004 * u, cy - 0.008 * u]];
           s.shape(bowl, tint(REC.champagne), { mask: true, w: 1.2 });
@@ -541,11 +604,13 @@ const reception: Room = {
           s.stroke(s.ellipsePts(x + 0.012 * u, y - 0.008 * u, 0.012 * u, 0.008 * u), { closed: true, w: 1.3, mask: true });
         });
       });
+      // the couple, dancing
+      people(iso, REC_DANCE);
     },
     (iso) => {
       // round dinner table with gold chairs, plates, glasses and a tall centrepiece
-      const TX = 0.62;
-      const TY = 0.74;
+      const TX = 0.42;
+      const TY = 0.78;
       const chair = (a: number, b: number, ang: number) => {
         const ca = TX + Math.cos(ang) * 0.21;
         const cb = TY + Math.sin(ang) * 0.21;
@@ -593,6 +658,7 @@ const reception: Room = {
       // the chair in front
       chair(0, 0, Math.PI * 0.25);
     },
+    (iso) => people(iso, REC_CROWD),
   ]),
 };
 
@@ -693,17 +759,6 @@ function mithilaBand(s: Sketch, x1: number, x2: number, y: number, h = 0.045, c 
   }
 }
 
-/** A Punjabi dhol on the floor, with its rope lacing. */
-function dhol(iso: Iso, a: number, b: number, r = 0.055, h = 0.13) {
-  iso.cyl(a, b, 0, r, h, WHITE, { color: "#d9435c" });
-  iso.at([a, b, h / 2], (s, [x, y], u) => {
-    const zig: Pt[] = [];
-    for (let k = 0; k <= 8; k++) zig.push([x + (k / 8 - 0.5) * r * 1.9 * u, y + (k % 2 ? 0.05 : -0.05) * u]);
-    s.stroke(zig, { w: 1.1, mask: true });
-  });
-  iso.disc(a, b, h, r * 0.8, tint(PUNJAB.ivory), { w: 1.2 });
-}
-
 /** A red Bihari sinhora (the lacquered box for sindoor) with its domed lid. */
 function sinhora(iso: Iso, a: number, b: number, z: number) {
   iso.cyl(a, b, z, 0.018, 0.03, WHITE, { r2: 0.022, color: MITHILA.red });
@@ -798,17 +853,17 @@ const engagement: Room = {
     s.stroke(s.ellipsePts(cx, cy, 0.155, 0.08), { closed: true, w: 1.3 });
     s.shadow([F(0.04, 0.34), F(0.22, 0.34), F(0.22, 0.66), F(0.04, 0.66)], 0.22, 14);
     s.shadow([F(0.3, 0.4), F(0.44, 0.4), F(0.44, 0.6), F(0.3, 0.6)], 0.2, 12);
+    footShadows(s, ENG_CROWD);
     petals(s, 40, ["#e85d75", MARIGOLD[0], MARIGOLD[1]]);
   },
   popups: isoLayers([
     (iso) => {
-      // a kalash in the corner and a dhol by the right wall
+      // a kalash in the corner
       iso.cyl(0.1, 0.1, 0, 0.045, 0.1, WHITE, { r2: 0.03, color: ENG.brass });
       iso.at([0.1, 0.1, 0.1], (s, [x, y], u) => {
         for (const r of [-0.9, -0.3, 0.3, 0.9]) almondLeaf(s, x + r * 0.02 * u, y - 0.018 * u, 0.022 * u, r, LEAF, true);
         s.blob(x, y - 0.03 * u, 0.02 * u, 0.02 * u, tint("#c9a27a"), { w: 1.3, mask: true });
       });
-      dhol(iso, 0.86, 0.12);
       // the couple's loveseat against the phulkari
       iso.box(0.04, 0.36, 0, 0.16, 0.28, 0.12, WHITE, { color: ENG.sofa });
       iso.box(0.03, 0.34, 0.12, 0.05, 0.32, 0.2, WHITE, { color: ENG.velvet });
@@ -853,6 +908,7 @@ const engagement: Room = {
           s.blob(x + dx * u, y + dy * u, 0.02 * u, 0.018 * u, tint(c), { w: 1.2, mask: true });
       });
     },
+    (iso) => people(iso, ENG_CROWD),
   ]),
 };
 
@@ -914,6 +970,7 @@ const varmala: Room = {
         s.blob(px, py, 0.008, 0.006, tint(MARIGOLD[(Math.round(a * 50) + (b > 0.5 ? 1 : 0)) % 3]), { w: 1 });
       }
     s.shadow([F(0.02, 0.16), F(0.34, 0.16), F(0.34, 0.84), F(0.02, 0.84)], 0.24, 16);
+    footShadows(s, VAR_CROWD);
     petals(s, 50, ["#e85d75", "#fffaf0", MARIGOLD[0]]);
   },
   popups: isoLayers([
@@ -923,6 +980,8 @@ const varmala: Room = {
       iso.box(0.03, 0.22, 0.06, 0.24, 0.56, 0.006, WHITE, { color: VAR.carpet });
       throne(iso, 0.04, 0.28, 0.066, 0.18, VAR.seat);
       throne(iso, 0.04, 0.54, 0.066, 0.18, VAR.seat);
+      // the couple, garlanded
+      people(iso, VAR_STAGE);
     },
     (iso) => {
       // flower pillars at the front of the stage, a brass tray with the two garlands
@@ -933,8 +992,8 @@ const varmala: Room = {
         varmalaRing(s, x + 0.02 * u, y - 0.014 * u, 0.045 * u, 0.02 * u, true);
       });
       sinhora(iso, 0.4, 0.4, 0.152);
-      dhol(iso, 0.82, 0.86);
     },
+    (iso) => people(iso, VAR_CROWD),
   ]),
 };
 
