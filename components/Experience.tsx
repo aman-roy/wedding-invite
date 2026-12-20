@@ -34,6 +34,17 @@ export default function Experience() {
   const writing = card !== null || story;
   const drag = useRef({ x: 0, startX: 0, active: false });
 
+  // The song (public/song.mp3, 50 seconds): starts on the tap that opens the invite and loops.
+  const song = useRef<HTMLAudioElement | null>(null);
+  const songStarted = useRef(false);
+  const [playing, setPlaying] = useState(false);
+  const toggleSong = () => {
+    const a = song.current;
+    if (!a) return;
+    if (a.paused) a.play().catch(() => {});
+    else a.pause();
+  };
+
   // Draw the covers as soon as the font is ready, show the closed book, then draw the rooms in
   // the background while the guest looks at the cover. ?font=…&wobble=… override the defaults
   // (for trying out looks; see lib/fonts.ts).
@@ -83,6 +94,11 @@ export default function Experience() {
 
   const setBookOpen = useCallback(
     (v: boolean) => {
+      // start the song inside the tap itself: browsers only allow sound from a direct tap
+      if (v && !songStarted.current && song.current) {
+        songStarted.current = true;
+        song.current.play().catch(() => (songStarted.current = false));
+      }
       if (v && !roomsReady) return setPending(true); // opens as soon as the rooms are drawn
       book.openTarget = v ? 1 : 0;
       setOpen(v);
@@ -151,7 +167,11 @@ export default function Experience() {
     <main className="stage">
       <Backdrop />
       {tex && <Countdown hidden={writing} />}
+      <audio ref={song} src={`${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/song.mp3`} preload="auto" loop onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} />
       <header className="topbar">
+        <button className={`hand-btn story-btn music-btn ${open && !writing ? "" : "is-hidden"}`} onClick={toggleSong} tabIndex={open ? 0 : -1}>
+          {playing ? "Pause music" : "Play music"}
+        </button>
         <button className={`hand-btn story-btn ${open && !writing ? "" : "is-hidden"}`} onClick={() => setStory(true)} tabIndex={open ? 0 : -1}>
           Our story
         </button>

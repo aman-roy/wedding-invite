@@ -1287,3 +1287,9 @@ textarea {
 .story-btn:hover {
   background: #f3e9e4;
 }
+
+/* the music button sits top left, "Our story" top right */
+.music-btn {
+  margin-right: auto;
+  font-size: 20px;
+}
