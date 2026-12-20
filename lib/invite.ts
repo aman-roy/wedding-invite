@@ -338,7 +338,6 @@ const haldi: Room = {
   ]),
 };
 
-const WED = { wall: "#fbe7ec", drape: "#f08bb6", drape2: "#f7d98a", floor: "#faf1e6", accent: "#f9c6da", drapeLit: "#f7b3cf", pillar: GOLD, seat: "#f5b942" };
 
 /** Draped fabric hanging in swags across the top of a wall. */
 function swags(s: Sketch, x1: number, x2: number, y: number, n: number, c: string) {
@@ -366,169 +365,6 @@ function drapePanel(s: Sketch, x: number, top: number, w: number, c: string) {
   s.stroke(soft(pts, 2), { closed: true, w: 2 });
   s.line(x + w * 0.5, top + 0.02, x + w * 0.5, 0.95, { w: 1, alpha: 0.6 });
 }
-
-const MANDAP_H = 0.7;
-
-/** A mandap pillar: stepped base, slim gold shaft, a capital, and a kalash pot at its foot. */
-function mandapPillar(iso: Iso, a: number, b: number) {
-  iso.box(a - 0.035, b - 0.035, 0, 0.07, 0.07, 0.03, WHITE, { color: "#efd6ae" });
-  iso.box(a - 0.025, b - 0.025, 0.03, 0.05, 0.05, 0.03, WHITE, { color: WED.pillar });
-  iso.box(a - 0.014, b - 0.014, 0.06, 0.028, 0.028, MANDAP_H - 0.1, WHITE, { color: WED.pillar });
-  iso.box(a - 0.026, b - 0.026, MANDAP_H - 0.04, 0.052, 0.052, 0.04, WHITE, { color: "#efd6ae" });
-  // marigold strand wound down the pillar
-  iso.at([a + 0.014, b + 0.014, MANDAP_H - 0.06], (s, [x, y], u) => {
-    for (let k = 0; k < 10; k++) s.blob(x + Math.sin(k * 1.3) * 0.008 * u, y + k * 0.05 * u, 0.009 * u, 0.008 * u, tint(MARIGOLD[k % 3]), { w: 1, mask: true });
-  });
-  // kalash: a round pot with mango leaves and a coconut
-  const ka = a + 0.06;
-  const kb = b + 0.06;
-  iso.cyl(ka, kb, 0, 0.022, 0.05, WHITE, { r2: 0.016, color: GOLD });
-  iso.at([ka, kb, 0.05], (s, [x, y], u) => {
-    for (const r of [-0.9, 0, 0.9]) almondLeaf(s, x + r * 0.012 * u, y - 0.012 * u, 0.013 * u, r, LEAF, true);
-    s.blob(x, y - 0.02 * u, 0.012 * u, 0.012 * u, tint("#c9a27a"), { w: 1.3, mask: true });
-  });
-}
-
-/** One side of the mandap: a beam with a scalloped fabric swag and hanging marigold strands. */
-function mandapSide(iso: Iso, p: [number, number], q: [number, number]) {
-  const H = MANDAP_H;
-  const n = 16;
-  const edge: [number, number, number][] = [];
-  for (let i = 0; i <= n; i++) {
-    const t = i / n;
-    const sag = Math.abs(Math.sin(t * Math.PI * 2)) * 0.07 + 0.015;
-    edge.push([p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t, H - sag]);
-  }
-  iso.face([[p[0], p[1], H], ...edge, [q[0], q[1], H]], tint(WED.drape), { w: 1.8 });
-  iso.line([p[0], p[1], H + 0.012], [q[0], q[1], H + 0.012], { w: 3.2 });
-  for (const t of [0.25, 0.5, 0.75]) {
-    const a = p[0] + (q[0] - p[0]) * t;
-    const b = p[1] + (q[1] - p[1]) * t;
-    iso.at([a, b, H - 0.02], (s, [x, y], u) => {
-      s.line(x, y, x, y + 0.13 * u, { w: 1, mask: true });
-      for (let k = 0; k < 5; k++) s.blob(x, y + (0.025 + k * 0.022) * u, 0.01 * u, 0.009 * u, tint(MARIGOLD[k % 3]), { w: 1, mask: true });
-    });
-  }
-}
-
-const wedding: Room = {
-  name: "wedding",
-  mood: ev("wedding").tagline,
-  left(s) {
-    wash(s, WED.wall);
-    swags(s, 0.0, 1.0, 0.04, 5, WED.drape);
-    drapePanel(s, 0.08, 0.06, 0.1, WED.drape2);
-    drapePanel(s, 0.82, 0.06, 0.1, WED.drape2);
-    laris(s, [0.3, 0.38, 0.46, 0.54, 0.62, 0.7], 0.12, 0.3);
-    // a shelf of diyas
-    s.sticker(s.rectPts(0.28, 0.66, 0.46, 0.025), 3, 0.18, tint("#e2c49a"));
-    s.box(0.28, 0.66, 0.46, 0.025, null, { w: 2 });
-    for (const x of [0.33, 0.43, 0.53, 0.63]) diya(s, x, 0.66, 0.045);
-  },
-  right(s) {
-    wash(s, WED.wall);
-    swags(s, 0.0, 1.0, 0.04, 5, WED.drape);
-    inviteCard(s, ev("wedding"), 0.28, 0.16, 0.44, 0.46, WED.accent);
-    drapePanel(s, 0.08, 0.06, 0.1, WED.drape2);
-    drapePanel(s, 0.82, 0.06, 0.1, WED.drape2);
-  },
-  floor(s) {
-    if (look.color) s.washAll(tint(WED.floor), 1);
-    tiles(s, 6, 0.35);
-    // rangoli under the mandap
-    const [cx, cy] = F(0.47, 0.47);
-    for (const [r, n, c] of [
-      [0.2, 16, MARIGOLD[0]],
-      [0.15, 12, "#f6b7aa"],
-      [0.1, 10, "#f7d77a"],
-    ] as const) {
-      for (let k = 0; k < n; k++) {
-        const a = (k / n) * Math.PI * 2;
-        const pts = s.ellipsePts(0, 0, r * 0.18, r * 0.42).map(([px, py]) => [cx + Math.cos(a) * r * 0.62 + px * Math.cos(a) - py * Math.sin(a), cy + Math.sin(a) * r * 0.62 + px * Math.sin(a) + py * Math.cos(a)] as Pt);
-        s.sticker(pts, 1, 0.05, tint(c));
-        s.stroke(pts, { closed: true, w: 1.2 });
-      }
-    }
-    s.circle(cx, cy, 0.035, { w: 1.6 });
-  },
-  popups: isoLayers([
-    (iso) => {
-      // mandap, back half: three pillars on stepped bases with kalash pots, and the two back
-      // sides hung with scalloped fabric and marigolds
-      for (const [a, b] of [
-        [0.22, 0.22],
-        [0.74, 0.22],
-        [0.22, 0.74],
-      ])
-        mandapPillar(iso, a, b);
-      mandapSide(iso, [0.22, 0.22], [0.74, 0.22]);
-      mandapSide(iso, [0.22, 0.22], [0.22, 0.74]);
-    },
-    (iso) => {
-      // the sacred fire on its stepped kund, two seats, a brass plate of offerings
-      iso.box(0.38, 0.38, 0, 0.18, 0.18, 0.035, WHITE, { color: "#e2c49a" });
-      iso.box(0.405, 0.405, 0.035, 0.13, 0.13, 0.035, WHITE, { color: "#efd6ae" });
-      iso.box(0.43, 0.43, 0.07, 0.08, 0.08, 0.03, WHITE, { color: "#e2c49a" });
-      iso.at([0.47, 0.47, 0.1], (s, [x, y], u) => {
-        if (look.color) s.glow(x, y - 0.1 * u, 0.24 * u, "#ffb347", 0.65);
-        const outer = soft(
-          [
-            [x - 0.07 * u, y],
-            [x - 0.055 * u, y - 0.1 * u],
-            [x - 0.02 * u, y - 0.15 * u],
-            [x - 0.005 * u, y - 0.23 * u],
-            [x + 0.03 * u, y - 0.13 * u],
-            [x + 0.05 * u, y - 0.17 * u],
-            [x + 0.07 * u, y],
-          ],
-          2,
-        );
-        s.shape(outer, tint("#ffcf5a"), { mask: true, w: 1.6 });
-        s.shape(
-          soft(
-            [
-              [x - 0.035 * u, y],
-              [x - 0.01 * u, y - 0.12 * u],
-              [x + 0.035 * u, y],
-            ],
-            2,
-          ),
-          tint("#f6a99a"),
-          { mask: true, w: 1.2 },
-        );
-      });
-      cushion(iso, 0.6, 0.34, 0.12, WED.seat);
-      cushion(iso, 0.34, 0.6, 0.12, WED.seat);
-      iso.cyl(0.6, 0.6, 0, 0.05, 0.015, WHITE, { r2: 0.06, color: GOLD });
-      iso.at([0.6, 0.6, 0.015], (s, [x, y], u) => {
-        for (const [dx, dy, c] of [
-          [-0.02, -0.005, MARIGOLD[0]],
-          [0.018, -0.008, "#f6b7aa"],
-          [0, -0.02, MARIGOLD[1]],
-        ] as const)
-          s.blob(x + dx * u, y + dy * u, 0.012 * u, 0.01 * u, tint(c), { w: 1.2, mask: true });
-      });
-    },
-    (iso) => {
-      // front half: the fourth pillar, the two front sides and a peaked canopy on top
-      mandapPillar(iso, 0.74, 0.74);
-      mandapSide(iso, [0.74, 0.22], [0.74, 0.74]);
-      mandapSide(iso, [0.22, 0.74], [0.74, 0.74]);
-      const H = MANDAP_H;
-      const apex: [number, number, number] = [0.48, 0.48, H + 0.2];
-      iso.face([[0.74, 0.22, H], [0.74, 0.74, H], apex], tint(WED.drapeLit), { w: 2.2 });
-      iso.face([[0.22, 0.74, H], [0.74, 0.74, H], apex], tint(WED.drape), { w: 2.2 });
-      for (const t of [0.33, 0.66]) {
-        iso.line([0.74, 0.22 + 0.52 * t, H], apex, { w: 1, alpha: 0.55 });
-        iso.line([0.22 + 0.52 * t, 0.74, H], apex, { w: 1, alpha: 0.55 });
-      }
-      iso.at(apex, (s, [x, y], u) => {
-        s.blob(x, y - 0.02 * u, 0.02 * u, 0.025 * u, tint(GOLD), { w: 1.6, mask: true });
-        s.line(x, y - 0.045 * u, x, y - 0.07 * u, { w: 1.6, mask: true });
-      });
-    },
-  ]),
-};
 
 const REC = {
   wall: "#f6f1e7",
@@ -660,7 +496,7 @@ const reception: Room = {
         s.blob(x + 0.012 * u, y - 0.008 * u, 0.01 * u, 0.01 * u, tint(REC.blush), { w: 1.3, mask: true });
         s.line(x - 0.008 * u, y - 0.02 * u, x - 0.008 * u, y - 0.06 * u, { w: 1.2, mask: true });
         s.line(x + 0.008 * u, y - 0.02 * u, x + 0.008 * u, y - 0.06 * u, { w: 1.2, mask: true });
-        s.text("t&z", x, y - 0.07 * u, 0.026 * u);
+        s.text(WEDDING.initials.replace(/ /g, ""), x, y - 0.07 * u, 0.026 * u);
         s.maskFill(s.rectPts(x - 0.022 * u, y - 0.085 * u, 0.044 * u, 0.03 * u));
       });
       // the couple's loveseat under the floral arch
@@ -760,274 +596,401 @@ const reception: Room = {
   ]),
 };
 
-const SAN = {
-  wall: "#a3a7e0",
-  floor: "#9296d2",
-  tile: "#b3b6e8",
-  accent: "#c8c4f3",
-  speaker: "#3b3b52",
-  drum: "#f3c5cf",
-  pink: "#ff9ccc",
-  cyan: "#9fe6ff",
-  lime: "#dcf59a",
-  sun: "#ffe08a",
-  booth: "#5a5f9e",
-  bar: "#f3c5cf",
-};
-const CONFETTI = [SAN.pink, SAN.cyan, SAN.lime, SAN.sun, "#ffffff"];
+// ---------------------------------------------------------------------------
+// two families: Punjabi (phulkari, kalire, chooda, dhol) and Bihari / Mithila (madhubani fish
+// and lotus, the maur crown, the red sinhora for sindoor)
 
-/** Paper confetti: little rectangles and dots at random angles. */
-function confetti(s: Sketch, n: number, x0 = 0.04, x1 = 0.96, y0 = 0.04, y1 = 0.96, floor = false) {
-  for (let i = 0; i < n; i++) {
-    let x = x0 + s.r() * (x1 - x0);
-    let y = y0 + s.r() * (y1 - y0);
-    if (floor) [x, y] = F(x, y);
-    const c = tint(CONFETTI[i % CONFETTI.length]);
-    if (i % 3 === 0) s.blob(x, y, 0.006, 0.006, c, { w: 1 });
-    else {
-      const a = s.r() * Math.PI;
-      const dx = Math.cos(a) * 0.009;
-      const dy = Math.sin(a) * 0.009;
-      const p: Pt[] = [
-        [x - dx, y - dy],
-        [x + dx, y + dy],
-        [x + dx + dy * 0.5, y + dy - dx * 0.5],
-        [x - dx + dy * 0.5, y - dy - dx * 0.5],
+const PUNJAB = { phul: "#d9435c", thread: "#f7b733", chooda: "#d93a4a", ivory: "#fff3dc" };
+const MITHILA = { red: "#e04848", fish: "#f08a3c", fin: "#3fa79b", lotus: "#f08bb6", leaf: "#7cc47a", maur: "#fff3d6" };
+
+/** A phulkari panel: rows of embroidered diamonds in golden thread on a rose ground. */
+function phulkari(s: Sketch, x: number, y: number, w: number, h: number, n = 4) {
+  const r = s.rectPts(x, y, w, h);
+  s.sticker(r, 4, 0.2, tint(PUNJAB.phul));
+  s.stroke(r, { closed: true, w: 2.2 });
+  s.rect(x + 0.012, y + 0.012, w - 0.024, h - 0.024, { w: 1.1 });
+  const cw = (w - 0.04) / n;
+  const rows = Math.max(1, Math.round((h - 0.04) / cw));
+  const ch = (h - 0.04) / rows;
+  for (let i = 0; i < n; i++)
+    for (let j = 0; j < rows; j++) {
+      const cx = x + 0.02 + cw * (i + 0.5);
+      const cy = y + 0.02 + ch * (j + 0.5);
+      const d = (k: number): Pt[] => [
+        [cx, cy - ch * k],
+        [cx + cw * k, cy],
+        [cx, cy + ch * k],
+        [cx - cw * k, cy],
       ];
-      s.sticker(p, 0.5, 0, c);
-      s.stroke(p, { closed: true, w: 1 });
+      s.fill(d(0.46), tint(PUNJAB.thread), { alpha: 0.95, jitter: 0.3 });
+      s.stroke(d(0.46), { closed: true, w: 1.3 });
+      s.stroke(d(0.26), { closed: true, w: 1 });
+      s.circle(cx, cy, Math.min(cw, ch) * 0.06, { w: 1 });
     }
-  }
 }
 
-/** Triangle pennant bunting sagging between two points. */
-function bunting(s: Sketch, x1: number, x2: number, y: number, sag: number, n: number) {
-  const at = (t: number): Pt => [x1 + (x2 - x1) * t, y + Math.sin(t * Math.PI) * sag];
-  s.stroke(Array.from({ length: 21 }, (_, i) => at(i / 20)), { w: 1.6 });
+/** A Madhubani fish: double outline, scales, a big eye. dir = 1 faces right. */
+function mithilaFish(s: Sketch, x: number, y: number, len: number, dir = 1) {
+  const X = (t: number) => x + dir * (len * 0.5 - t * len * 0.85);
+  const body = (k: number): Pt[] => {
+    const top: Pt[] = [];
+    const bot: Pt[] = [];
+    for (let i = 0; i <= 14; i++) {
+      const t = i / 14;
+      const half = Math.sin(Math.pow(t, 0.7) * Math.PI) * len * 0.2 * k;
+      top.push([X(t), y - half]);
+      bot.push([X(t), y + half]);
+    }
+    return [...top, ...bot.reverse()];
+  };
+  const tx = X(0.98);
+  const tail: Pt[] = [
+    [X(0.9), y],
+    [tx - dir * len * 0.18, y - len * 0.2],
+    [tx - dir * len * 0.1, y],
+    [tx - dir * len * 0.18, y + len * 0.2],
+  ];
+  s.sticker(tail, 2, 0.12, tint(MITHILA.fin));
+  s.stroke(tail, { closed: true, w: 1.5 });
+  s.sticker(body(1), 2, 0.14, tint(MITHILA.fish));
+  s.stroke(body(1), { closed: true, w: 1.8 });
+  s.stroke(body(0.72), { closed: true, w: 1 });
+  // scales
+  for (let t = 0.32; t < 0.82; t += 0.1)
+    for (const dy of [-0.06, 0.02]) s.stroke(s.ellipsePts(X(t), y + dy * len, len * 0.04, len * 0.04, dir > 0 ? Math.PI / 2 : -Math.PI / 2, dir > 0 ? (Math.PI * 3) / 2 : Math.PI / 2, 6), { w: 0.9 });
+  // gill and eye
+  s.stroke(s.ellipsePts(X(0.2), y, len * 0.05, len * 0.13, -Math.PI / 2, Math.PI / 2, 8).map(([px, py]) => [x + (px - x) * dir, py] as Pt), { w: 1.1 });
+  s.circle(X(0.08), y - len * 0.04, len * 0.035, { w: 1.2 });
+  s.blob(X(0.08), y - len * 0.04, len * 0.012, len * 0.012, tint("#333333"), { w: 0.8 });
+  // fins
+  for (const sg of [-1, 1]) s.stroke([[X(0.45), y + sg * len * 0.17], [X(0.55), y + sg * len * 0.27], [X(0.62), y + sg * len * 0.15]], { w: 1.1 });
+}
+
+/** A Madhubani lotus: five petals over a little bowl. */
+function lotus(s: Sketch, x: number, y: number, r: number) {
+  for (const a of [-1.1, 1.1, -0.55, 0.55, 0]) almondLeaf(s, x + Math.sin(a) * r * 0.55, y - Math.cos(a) * r * 0.55, r * 0.6, a, MITHILA.lotus);
+  const bowl: Pt[] = [[x - r * 0.6, y], ...s.ellipsePts(x, y, r * 0.6, r * 0.3, 0, Math.PI, 10)];
+  s.sticker(bowl, 2, 0.12, tint(MITHILA.leaf));
+  s.stroke(bowl, { closed: true, w: 1.4 });
+}
+
+/** A Mithila border: a double rule filled with a row of triangles and dots. */
+function mithilaBand(s: Sketch, x1: number, x2: number, y: number, h = 0.045, c = MITHILA.red) {
+  s.line(x1, y, x2, y, { w: 1.8 });
+  s.line(x1, y + h, x2, y + h, { w: 1.8 });
+  const n = Math.max(4, Math.round((x2 - x1) / h));
+  const step = (x2 - x1) / n;
   for (let i = 0; i < n; i++) {
-    const a = at((i + 0.15) / n);
-    const b = at((i + 0.85) / n);
-    const tip: Pt = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2 + 0.07];
-    const p: Pt[] = [a, b, tip];
-    s.sticker(p, 2, 0.12, tint(CONFETTI[i % 4]));
-    s.stroke(p, { closed: true, w: 1.5 });
+    const a = x1 + i * step;
+    const tri: Pt[] = [
+      [a, y],
+      [a + step, y],
+      [a + step / 2, y + h * 0.62],
+    ];
+    s.fill(tri, tint(i % 2 ? c : MITHILA.fish), { alpha: 0.85, jitter: 0.2 });
+    s.stroke(tri, { closed: true, w: 1 });
+    s.circle(a + step, y + h * 0.78, h * 0.08, { w: 0.9 });
   }
 }
 
-/** A mirrored disco ball on a string, throwing little light flecks. */
-function discoBall(s: Sketch, x: number, y: number, r: number) {
-  s.line(x, 0, x, y - r, { w: 1.4 });
-  if (look.color) {
-    s.glow(x, y, r * 3.2, "#ffffff", 0.35);
-    for (let i = 0; i < 14; i++) {
-      const a = (i / 14) * Math.PI * 2 + 0.3;
-      const d = r * (2.2 + (i % 3) * 0.9);
-      s.glow(x + Math.cos(a) * d, y + Math.sin(a) * d * 0.8, 0.018, CONFETTI[i % 4], 0.7);
-    }
+/** Punjabi kalire: a golden dome with strands of beads and little leaves hanging from it. */
+function kalira(s: Sketch, x: number, y: number, w: number) {
+  s.line(x, y - 0.05, x, y, { w: 1.2 });
+  const dome: Pt[] = s.ellipsePts(x, y + w * 0.3, w / 2, w * 0.32, Math.PI, Math.PI * 2, 14);
+  s.sticker(dome, 2, 0.14, tint(GOLD));
+  s.stroke(dome, { closed: true, w: 1.6 });
+  for (const k of [-0.25, 0, 0.25]) s.line(x + k * w * 0.9, y + w * 0.3, x + k * w * 0.4, y + w * 0.02, { w: 0.9, alpha: 0.7 });
+  for (let k = 0; k <= 6; k++) {
+    const sx = x - w / 2 + (k * w) / 6;
+    const len = w * (0.7 + ((k * 5) % 3) * 0.28);
+    s.line(sx, y + w * 0.3, sx, y + w * 0.3 + len, { w: 0.9 });
+    for (let b = 0.2; b < 0.9; b += 0.25) s.blob(sx, y + w * 0.3 + len * b, 0.004, 0.004, tint(k % 2 ? GOLD : PUNJAB.ivory), { w: 0.8 });
+    almondLeaf(s, sx, y + w * 0.3 + len + 0.012, 0.012, 0, GOLD);
   }
-  const ball = s.ellipsePts(x, y, r, r);
-  s.sticker(ball, 3, 0.2, tint("#e6e8f5"));
-  s.stroke(ball, { closed: true, w: 2 });
-  for (const k of [-0.6, -0.2, 0.2, 0.6]) {
-    s.stroke(s.ellipsePts(x, y + k * r, r * Math.sqrt(1 - k * k), r * 0.12, 0, Math.PI, 10), { w: 0.9, alpha: 0.7 });
-    s.stroke(s.ellipsePts(x + k * r, y, r * 0.14, r * Math.sqrt(1 - k * k), -Math.PI / 2, Math.PI / 2, 10), { w: 0.9, alpha: 0.7 });
-  }
-  s.line(x - r * 0.45, y - r * 0.5, x - r * 0.25, y - r * 0.6, { w: 1.6, alpha: 0.8 });
-  for (const [dx, dy, rr] of [
-    [-1.9, -0.6, 0.02],
-    [1.8, 0.4, 0.024],
-    [1.3, -1.4, 0.016],
-  ])
-    sparkle(s, x + dx * r, y + dy * r, rr);
 }
 
-/** Hand-lettered neon sign: a soft coloured glow behind doubled lettering. */
-function neon(s: Sketch, str: string, x: number, y: number, size: number, c: string, rot = 0) {
-  if (look.color) {
-    s.glow(x, y, size * 2.6, c, 0.55);
-    s.glow(x, y, size * 1.4, c, 0.5);
-  }
-  s.text(str, x, y, size, { rotate: rot });
+/** The maur: the tall crown a Bihari groom wears, cream with red and green cut-paper work. */
+function maur(s: Sketch, x: number, y: number, h: number) {
+  const w = h * 0.6;
+  const fan = s.ellipsePts(x, y - h * 0.55, w * 0.5, h * 0.45, 0, -Math.PI, 18);
+  const outline: Pt[] = [[x - w * 0.32, y], [x + w * 0.32, y], [x + w * 0.5, y - h * 0.55], ...fan, [x - w * 0.5, y - h * 0.55]];
+  s.sticker(outline, 4, 0.2, tint(MITHILA.maur));
+  s.stroke(outline, { closed: true, w: 2 });
+  // scalloped crest
+  fan.forEach(([px, py], i) => {
+    if (i % 2 === 0) s.blob(px, py - 0.008, 0.009, 0.009, tint(i % 4 ? MITHILA.red : MITHILA.leaf), { w: 1 });
+  });
+  // ribs fanning up from the band
+  for (let k = -3; k <= 3; k++) s.line(x + k * w * 0.05, y - h * 0.12, x + k * w * 0.13, y - h * 0.82, { w: 0.9, alpha: 0.6 });
+  // band
+  const band = s.rectPts(x - w * 0.33, y - h * 0.12, w * 0.66, h * 0.12);
+  s.fill(band, tint(MITHILA.red), { alpha: 0.9, jitter: 0.2 });
+  s.stroke(band, { closed: true, w: 1.4 });
+  for (let k = -2; k <= 2; k++) s.circle(x + k * w * 0.12, y - h * 0.06, 0.006, { w: 0.9 });
+  // a lotus medallion and a little finial
+  lotus(s, x, y - h * 0.4, h * 0.13);
+  s.blob(x, y - h - 0.02, 0.012, 0.016, tint(MITHILA.red), { w: 1.2 });
 }
 
-const party: Room = {
-  name: "party",
-  mood: ev("party").tagline,
+/** A Punjabi dhol on the floor, with its rope lacing. */
+function dhol(iso: Iso, a: number, b: number, r = 0.055, h = 0.13) {
+  iso.cyl(a, b, 0, r, h, WHITE, { color: "#d9435c" });
+  iso.at([a, b, h / 2], (s, [x, y], u) => {
+    const zig: Pt[] = [];
+    for (let k = 0; k <= 8; k++) zig.push([x + (k / 8 - 0.5) * r * 1.9 * u, y + (k % 2 ? 0.05 : -0.05) * u]);
+    s.stroke(zig, { w: 1.1, mask: true });
+  });
+  iso.disc(a, b, h, r * 0.8, tint(PUNJAB.ivory), { w: 1.2 });
+}
+
+/** A red Bihari sinhora (the lacquered box for sindoor) with its domed lid. */
+function sinhora(iso: Iso, a: number, b: number, z: number) {
+  iso.cyl(a, b, z, 0.018, 0.03, WHITE, { r2: 0.022, color: MITHILA.red });
+  iso.cyl(a, b, z + 0.03, 0.022, 0.016, WHITE, { r2: 0.008, color: MITHILA.red });
+  iso.at([a, b, z + 0.046], (s, [x, y], u) => s.blob(x, y - 0.006 * u, 0.006 * u, 0.008 * u, tint(GOLD), { w: 1, mask: true }));
+}
+
+/** A round garland of roses and jasmine, seen lying in a tray. */
+function varmalaRing(s: Sketch, x: number, y: number, rx: number, ry: number, mask: boolean) {
+  for (let k = 0; k < 22; k++) {
+    const a = (k / 22) * Math.PI * 2;
+    s.blob(x + Math.cos(a) * rx, y + Math.sin(a) * ry, rx * 0.14, rx * 0.12, tint(k % 3 === 0 ? "#fffaf0" : k % 3 === 1 ? "#e85d75" : MARIGOLD[0]), { w: 1, mask });
+  }
+}
+
+/** A sofa or throne seat with a rounded back. */
+function throne(iso: Iso, a: number, b0: number, z: number, w: number, color: string) {
+  iso.box(a + 0.015, b0, z, 0.15, w, 0.1, WHITE, { color: GOLD });
+  iso.box(a + 0.02, b0 + 0.01, z + 0.1, 0.13, w - 0.02, 0.025, WHITE, { color });
+  iso.box(a, b0 - 0.005, z, 0.03, w + 0.01, 0.28, WHITE, { color: GOLD });
+  iso.at([a + 0.015, b0 + w / 2, z + 0.28], (s, [x, y], u) => {
+    const crest: Pt[] = s.ellipsePts(x, y + 0.01 * u, w * 0.36 * u, 0.09 * u, Math.PI, Math.PI * 2, 14);
+    s.shape(crest, tint(GOLD), { mask: true, w: 1.6 });
+    s.shape(s.ellipsePts(x, y - 0.025 * u, 0.03 * u, 0.035 * u), tint(color), { mask: true, w: 1.2 });
+  });
+}
+
+/** A pillar wound with marigolds and topped with a rose ball. */
+function flowerPillar(iso: Iso, a: number, b: number, h: number) {
+  iso.cyl(a, b, 0, 0.03, 0.03, WHITE, { color: "#efd6ae" });
+  iso.cyl(a, b, 0.03, 0.016, h - 0.03, WHITE, { color: GOLD });
+  iso.at([a, b, h], (s, [x, y], u) => {
+    for (let k = 0; k < 14; k++) s.blob(x + Math.sin(k * 1.4) * 0.012 * u, y + (0.02 + k * 0.038) * u, 0.011 * u, 0.01 * u, tint(MARIGOLD[k % 3]), { w: 1, mask: true });
+    s.shape(s.ellipsePts(x, y - 0.012 * u, 0.035 * u, 0.035 * u), tint("#e85d75"), { mask: true, w: 1.5 });
+    for (let k = 0; k < 6; k++) s.circle(x + Math.cos(k) * 0.018 * u, y - 0.012 * u + Math.sin(k) * 0.018 * u, 0.007 * u, { w: 0.8 });
+  });
+}
+
+const ENG = { wall: "#fde7ec", floor: "#f8eee6", accent: "#f7b9c8", sofa: "#f3c6d0", velvet: "#d9435c", wood: "#e2c49a", brass: "#f0cf6e" };
+
+const engagement: Room = {
+  name: "engagement",
+  mood: ev("engagement").tagline,
   left(s) {
-    if (look.color) s.washAll(tint(SAN.wall, "#ffffff"), 1);
-    // spotlight beams from the top corners
-    if (look.color)
-      for (const [x0, x1, c] of [
-        [0.98, 0.62, SAN.pink],
-        [0.02, 0.4, SAN.cyan],
-      ] as const)
-        for (let k = 0; k < 6; k++) s.glow(x0 + (x1 - x0) * (k / 5), 0.12 + k * 0.15, 0.05 + k * 0.02, c, 0.22);
-    bunting(s, 0.0, 0.52, 0.04, 0.07, 6);
-    bunting(s, 0.48, 1.0, 0.04, 0.06, 6);
-    discoBall(s, 0.64, 0.26, 0.07);
-    neon(s, "let's dance!", 0.66, 0.54, 0.075, SAN.pink, -0.06);
-    // a neon "cheers" over the bar
-    neon(s, "cheers", 0.25, 0.44, 0.06, SAN.cyan, 0.04);
-    for (const [x, y] of [
-      [0.14, 0.38],
-      [0.36, 0.39],
-    ]) {
-      const glass: Pt[] = [[x - 0.018, y - 0.03], [x + 0.018, y - 0.03], [x, y]];
-      s.stroke(glass, { closed: true, w: 1.5 });
-      s.line(x, y, x, y + 0.03, { w: 1.5 });
-      s.line(x - 0.012, y + 0.03, x + 0.012, y + 0.03, { w: 1.5 });
-    }
-    // music notes floating up
-    for (const [x, y] of [
-      [0.9, 0.74],
-      [0.47, 0.64],
-      [0.86, 0.4],
-    ]) {
-      s.blob(x, y, 0.015, 0.012, tint(SAN.sun), { w: 1.5 });
-      s.line(x + 0.014, y, x + 0.014, y - 0.07, { w: 1.6 });
-      s.line(x + 0.014, y - 0.07, x + 0.04, y - 0.055, { w: 1.6 });
-    }
-    confetti(s, 40, 0.03, 0.97, 0.12, 0.95);
+    wash(s, ENG.wall);
+    toran(s, 0.0, 1.0, 0.04);
+    laris(s, [0.05, 0.1, 0.9, 0.95], 0.05, 0.5);
+    // the phulkari backdrop behind the couple's seat, with two rings on a sign
+    phulkari(s, 0.24, 0.18, 0.52, 0.58, 4);
+    garland(s, 0.24, 0.76, 0.17, 0.05, 0.012);
+    const sign = s.ellipsePts(0.5, 0.38, 0.1, 0.075);
+    s.sticker(sign, 3, 0.2, tint("#fffaf0"));
+    s.stroke(sign, { closed: true, w: 1.8 });
+    s.circle(0.48, 0.37, 0.026, { w: 2 });
+    s.circle(0.52, 0.37, 0.026, { w: 2 });
+    s.blob(0.48, 0.342, 0.007, 0.006, tint("#cfe6f2"), { w: 1 });
+    s.text(WEDDING.initials, 0.5, 0.425, 0.03);
+    // Madhubani lotuses either side
+    lotus(s, 0.13, 0.72, 0.05);
+    lotus(s, 0.87, 0.72, 0.05);
   },
   right(s) {
-    if (look.color) s.washAll(tint(SAN.wall, "#ffffff"), 1);
-    fairyLights(s, 0.02, 0.98, 0.06, 0.06);
-    inviteCard(s, ev("party"), 0.3, 0.16, 0.4, 0.44, SAN.accent);
-    // a photo-booth strip taped up next to the card
-    const strip = s.rectPts(0.08, 0.2, 0.11, 0.42);
-    s.sticker(strip, 3, 0.2, tint("#fffaf0"));
-    s.stroke(strip, { closed: true, w: 1.8 });
-    for (let k = 0; k < 3; k++) {
-      const y = 0.23 + k * 0.13;
-      s.fill(s.rectPts(0.095, y, 0.08, 0.1), tint(CONFETTI[k]), { alpha: 0.6, jitter: 0 });
-      s.rect(0.095, y, 0.08, 0.1, { w: 1.2 });
-      s.circle(0.12, y + 0.05, 0.013, { w: 1.1 });
-      s.circle(0.15, y + 0.045, 0.011, { w: 1.1 });
-      s.stroke(s.ellipsePts(0.135, y + 0.068, 0.01, 0.006, 0, Math.PI, 6), { w: 1 });
+    wash(s, ENG.wall);
+    mithilaBand(s, 0.0, 1.0, 0.03);
+    inviteCard(s, ev("engagement"), 0.28, 0.16, 0.44, 0.46, ENG.accent);
+    // a pair of Madhubani fish facing each other: the Mithila sign of a good marriage
+    mithilaFish(s, 0.4, 0.78, 0.16, 1);
+    mithilaFish(s, 0.6, 0.78, 0.16, -1);
+    lotus(s, 0.5, 0.72, 0.035);
+    for (const x of [0.12, 0.88]) {
+      s.line(x, 0.07, x, 0.2, { w: 1 });
+      kalira(s, x, 0.2, 0.07);
     }
-    s.line(0.11, 0.19, 0.16, 0.21, { w: 4, alpha: 0.3 });
-    balloons(s, 0.86, 0.3);
-    for (const [x, y] of [
-      [0.78, 0.6],
-      [0.24, 0.72],
-      [0.92, 0.72],
-    ])
-      sparkle(s, x, y, 0.025);
-    confetti(s, 30, 0.03, 0.97, 0.62, 0.96);
   },
   floor(s) {
-    if (look.color) s.washAll(tint(SAN.floor, "#ffffff"), 1);
-    const n = 6;
-    const lit = [SAN.pink, SAN.cyan, SAN.lime, SAN.sun];
-    for (let i = 0; i < n; i++)
-      for (let j = 0; j < n; j++) {
-        const sq = [F(i / n, j / n), F((i + 1) / n, j / n), F((i + 1) / n, (j + 1) / n), F(i / n, (j + 1) / n)];
-        if ((i * 7 + j * 3) % 5 === 0 && i > 1 && j > 1) {
-          if (look.color) s.fill(sq, tint(lit[(i + j) % 4], "#ffffff"), { alpha: 0.9, jitter: 0.2 });
-        } else if ((i + j) % 2) {
-          if (look.color) s.fill(sq, tint(SAN.tile, "#ffffff"), { alpha: 1, jitter: 0.2 });
-          else s.hatch(sq, 0.02, -0.8, 1, 0.22);
-        }
+    if (look.color) s.washAll(tint(ENG.floor), 1);
+    tiles(s, 7, 0.35);
+    // a rangoli of rose and marigold petals
+    const [cx, cy] = F(0.68, 0.62);
+    for (const [r, n, c] of [
+      [0.13, 28, "#e85d75"],
+      [0.1, 22, MARIGOLD[1]],
+      [0.07, 16, "#fffaf0"],
+      [0.04, 10, MARIGOLD[0]],
+    ] as const)
+      for (let i = 0; i < n; i++) {
+        const a = (i / n) * Math.PI * 2;
+        const p = s.ellipsePts(cx + Math.cos(a) * r, cy + Math.sin(a) * r * 0.5, 0.01, 0.007);
+        s.sticker(p, 0.5, 0, tint(c));
+        s.stroke(p, { closed: true, w: 1 });
       }
-    tiles(s, n, 0.5);
-    if (look.color) {
-      s.glow(...F(0.6, 0.6), 0.35, "#ffd56b", 0.25);
-      s.glow(...F(0.45, 0.75), 0.2, SAN.pink, 0.35);
-      s.glow(...F(0.75, 0.45), 0.2, SAN.cyan, 0.35);
-    }
-    s.shadow([F(0.2, 0.04), F(0.58, 0.04), F(0.58, 0.2), F(0.2, 0.2)], 0.22, 14);
-    s.shadow([F(0.04, 0.6), F(0.2, 0.6), F(0.2, 0.92), F(0.04, 0.92)], 0.22, 14);
-    confetti(s, 60, 0.25, 0.97, 0.25, 0.97, true);
+    s.stroke(s.ellipsePts(cx, cy, 0.155, 0.08), { closed: true, w: 1.3 });
+    s.shadow([F(0.04, 0.34), F(0.22, 0.34), F(0.22, 0.66), F(0.04, 0.66)], 0.22, 14);
+    s.shadow([F(0.3, 0.4), F(0.44, 0.4), F(0.44, 0.6), F(0.3, 0.6)], 0.2, 12);
+    petals(s, 40, ["#e85d75", MARIGOLD[0], MARIGOLD[1]]);
   },
   popups: isoLayers([
     (iso) => {
-      // speakers either side of the dj booth
-      for (const [a, h] of [
-        [0.05, 0.4],
-        [0.62, 0.34],
-      ]) {
-        iso.box(a, 0.04, 0, 0.12, 0.12, h, WHITE, { color: SAN.speaker });
-        iso.at([a + 0.06, 0.16, h * 0.68], (s, [x, y], u) => {
-          s.circle(x, y, 0.035 * u, { w: 1.8, mask: true });
-          s.circle(x, y, 0.012 * u, { w: 1.4, mask: true });
-        });
-        iso.at([a + 0.06, 0.16, h * 0.28], (s, [x, y], u) => s.circle(x, y, 0.025 * u, { w: 1.6, mask: true }));
-      }
-      // dj booth with two decks, a laptop and headphones
-      iso.box(0.2, 0.05, 0, 0.38, 0.13, 0.26, WHITE, { color: SAN.booth });
-      iso.at([0.39, 0.18, 0.13], (s, [x, y], u) => {
-        if (look.color) s.glow(x, y, 0.07 * u, SAN.pink, 0.6);
-        s.text("t&z", x, y, 0.045 * u, { rotate: -0.45 });
+      // a kalash in the corner and a dhol by the right wall
+      iso.cyl(0.1, 0.1, 0, 0.045, 0.1, WHITE, { r2: 0.03, color: ENG.brass });
+      iso.at([0.1, 0.1, 0.1], (s, [x, y], u) => {
+        for (const r of [-0.9, -0.3, 0.3, 0.9]) almondLeaf(s, x + r * 0.02 * u, y - 0.018 * u, 0.022 * u, r, LEAF, true);
+        s.blob(x, y - 0.03 * u, 0.02 * u, 0.02 * u, tint("#c9a27a"), { w: 1.3, mask: true });
       });
-      for (const a of [0.27, 0.5]) {
-        iso.disc(a, 0.115, 0.26, 0.045, tint("#2f3146"), { w: 1.4 });
-        iso.disc(a, 0.115, 0.262, 0.012, tint(SAN.pink), { w: 1.1 });
-      }
-      iso.face(
-        [
-          [0.36, 0.08, 0.26],
-          [0.43, 0.08, 0.26],
-          [0.43, 0.08, 0.33],
-          [0.36, 0.08, 0.33],
-        ],
-        tint("#dfe3f7"),
-        { w: 1.6 },
-      );
-      iso.at([0.44, 0.15, 0.27], (s, [x, y], u) => {
-        s.stroke(s.ellipsePts(x, y, 0.02 * u, 0.018 * u, Math.PI, Math.PI * 2, 10), { w: 1.6, mask: true });
-        s.blob(x - 0.02 * u, y, 0.007 * u, 0.01 * u, tint(SAN.cyan), { w: 1.2, mask: true });
-        s.blob(x + 0.02 * u, y, 0.007 * u, 0.01 * u, tint(SAN.cyan), { w: 1.2, mask: true });
-      });
-      // the bar along the left wall, with bottles and glasses
-      iso.box(0.04, 0.6, 0, 0.15, 0.32, 0.27, WHITE, { color: SAN.bar });
-      iso.box(0.03, 0.59, 0.27, 0.17, 0.34, 0.02, WHITE, { color: "#fffaf0" });
-      for (const [b, c, h] of [
-        [0.64, SAN.lime, 0.09],
-        [0.69, SAN.pink, 0.11],
-        [0.74, SAN.cyan, 0.08],
-      ] as const) {
-        iso.cyl(0.09, b, 0.29, 0.014, h, WHITE, { r2: 0.014, color: c });
-        iso.cyl(0.09, b, 0.29 + h, 0.006, 0.03, WHITE, { r2: 0.005, color: c });
-      }
-      for (const b of [0.8, 0.86])
-        iso.at([0.12, b, 0.29], (s, [x, y], u) => {
-          const g: Pt[] = [[x - 0.014 * u, y - 0.04 * u], [x + 0.014 * u, y - 0.04 * u], [x, y - 0.018 * u]];
-          s.shape(g, tint(SAN.sun), { mask: true, w: 1.2 });
-          s.line(x, y - 0.018 * u, x, y, { w: 1.1, mask: true });
-          s.line(x - 0.008 * u, y, x + 0.008 * u, y, { w: 1.1, mask: true });
-        });
+      dhol(iso, 0.86, 0.12);
+      // the couple's loveseat against the phulkari
+      iso.box(0.04, 0.36, 0, 0.16, 0.28, 0.12, WHITE, { color: ENG.sofa });
+      iso.box(0.03, 0.34, 0.12, 0.05, 0.32, 0.2, WHITE, { color: ENG.velvet });
+      iso.box(0.04, 0.33, 0, 0.16, 0.04, 0.19, WHITE, { color: GOLD });
+      iso.box(0.04, 0.64, 0, 0.16, 0.04, 0.19, WHITE, { color: GOLD });
+      iso.box(0.08, 0.39, 0.12, 0.05, 0.1, 0.08, WHITE, { color: MARIGOLD[1] });
+      iso.box(0.08, 0.53, 0.12, 0.05, 0.1, 0.08, WHITE, { color: ENG.accent });
     },
     (iso) => {
-      // a bunch of balloons tied to a weight, and a mic stand on the floor
-      iso.cyl(0.86, 0.3, 0, 0.025, 0.03, WHITE, { color: SAN.sun });
-      iso.at([0.86, 0.3, 0.03], (s, [x, y], u) => {
-        const list: [number, number, string][] = [
-          [-0.05, -0.42, SAN.pink],
-          [0.04, -0.46, SAN.cyan],
-          [0.0, -0.52, SAN.sun],
-          [0.06, -0.38, SAN.lime],
-          [-0.03, -0.35, "#ffffff"],
-        ];
-        for (const [dx, dy] of list) s.stroke([[x, y], [x + dx * 0.4 * u, y + dy * 0.5 * u], [x + dx * u, y + (dy + 0.03) * u]], { w: 1, mask: true });
-        for (const [dx, dy, c] of list) {
-          s.shape(s.ellipsePts(x + dx * u, y + dy * u, 0.03 * u, 0.037 * u), tint(c), { mask: true, w: 1.6 });
-          s.line(x + (dx - 0.012) * u, y + (dy - 0.016) * u, x + (dx - 0.006) * u, y + (dy - 0.024) * u, { w: 1.4, alpha: 0.7, mask: true });
-        }
+      // a low chowki with the ring box, a thaal of laddoos and a coconut in red cloth
+      iso.box(0.3, 0.38, 0, 0.14, 0.24, 0.09, WHITE, { color: ENG.wood });
+      // ring box: an open heart-shaped box with two rings
+      iso.box(0.33, 0.42, 0.09, 0.06, 0.06, 0.025, WHITE, { color: ENG.velvet });
+      iso.at([0.36, 0.45, 0.115], (s, [x, y], u) => {
+        s.stroke(s.ellipsePts(x - 0.008 * u, y - 0.012 * u, 0.01 * u, 0.012 * u), { closed: true, w: 1.6, mask: true });
+        s.stroke(s.ellipsePts(x + 0.008 * u, y - 0.012 * u, 0.01 * u, 0.012 * u), { closed: true, w: 1.6, mask: true });
+        s.blob(x - 0.008 * u, y - 0.026 * u, 0.004 * u, 0.004 * u, tint("#cfe6f2"), { w: 1, mask: true });
+        if (look.color) s.glow(x, y - 0.02 * u, 0.04 * u, "#fff6c8", 0.5);
       });
-      iso.disc(0.5, 0.36, 0, 0.04, tint("#cfcfd8"), { w: 1.6 });
-      iso.line([0.5, 0.36, 0], [0.5, 0.36, 0.42], { w: 2.4 });
-      iso.line([0.5, 0.36, 0.42], [0.54, 0.4, 0.46], { w: 2.4 });
-      iso.at([0.55, 0.41, 0.47], (s, [x, y], u) => s.blob(x, y, 0.016 * u, 0.02 * u, tint("#cfcfd8"), { w: 1.6, mask: true }));
-      // a dholak left on the dance floor
-      iso.cyl(0.3, 0.5, 0, 0.06, 0.14, WHITE, { color: SAN.drum });
-      iso.at([0.3, 0.5, 0.07], (s, [x, y], u) => {
-        for (let k = -2; k <= 2; k++) s.line(x + k * 0.02 * u, y - 0.06 * u, x + k * 0.025 * u, y + 0.06 * u, { w: 1, mask: true });
+      iso.cyl(0.37, 0.55, 0.09, 0.05, 0.012, WHITE, { color: ENG.brass });
+      iso.at([0.37, 0.55, 0.102], (s, [x, y], u) => {
+        for (const [dx, dy] of [
+          [-0.018, 0],
+          [0.018, 0],
+          [0, -0.008],
+          [-0.009, -0.02],
+          [0.009, -0.02],
+          [0, -0.032],
+        ])
+          s.blob(x + dx * u, y + dy * u, 0.011 * u, 0.011 * u, tint(MARIGOLD[1]), { w: 1.1, mask: true });
+      });
+      // a bamboo dala of fruit, as Bihari families bring to the chheka
+      iso.cyl(0.52, 0.12, 0, 0.07, 0.035, WHITE, { r2: 0.09, color: "#e9cf98" });
+      iso.at([0.52, 0.12, 0.035], (s, [x, y], u) => {
+        for (const [dx, dy, c] of [
+          [-0.04, -0.01, "#f2c94c"],
+          [0.0, -0.02, "#e85d5d"],
+          [0.04, -0.01, "#9bd27a"],
+          [-0.02, -0.035, "#f08a3c"],
+          [0.02, -0.04, "#e85d5d"],
+        ] as const)
+          s.blob(x + dx * u, y + dy * u, 0.02 * u, 0.018 * u, tint(c), { w: 1.2, mask: true });
       });
     },
   ]),
 };
 
-export const ROOMS: Room[] = [haldi, wedding, reception, party];
+const VAR = { wall: "#fbe4e2", floor: "#f7ede1", accent: "#f9c6da", stage: "#e8b4a8", carpet: "#d9435c", seat: "#d9435c", drape: "#f08bb6", drape2: "#f7d98a" };
+
+/** A wall of flowers in an arch behind the stage. */
+function flowerWall(s: Sketch, x0: number, x1: number, top: number, bottom: number) {
+  const cx = (x0 + x1) / 2;
+  const rx = (x1 - x0) / 2;
+  const cyArc = top + rx * 0.7;
+  const arch: Pt[] = [[x0, bottom], ...s.ellipsePts(cx, cyArc, rx, rx * 0.7, Math.PI, Math.PI * 2, 24), [x1, bottom]];
+  s.sticker(arch, 5, 0.2, tint("#fff4f0"));
+  s.stroke(arch, { closed: true, w: 2.4 });
+  const colors = ["#e85d75", "#fffaf0", MARIGOLD[0], "#f6b7c6"];
+  let k = 0;
+  for (let y = top + 0.04; y < bottom - 0.02; y += 0.045)
+    for (let x = x0 + 0.03 + ((Math.round(y * 100) % 2) * 0.02); x < x1 - 0.02; x += 0.045) {
+      const inside = y > cyArc || Math.pow((x - cx) / (rx - 0.03), 2) + Math.pow((y - cyArc) / (rx * 0.7 - 0.03), 2) < 1;
+      if (inside) flower(s, x, y, 0.011, colors[k++ % colors.length]);
+    }
+  // the couple's initials on a round sign in the middle
+  const sign = s.ellipsePts(cx, top + 0.16, 0.085, 0.065);
+  s.sticker(sign, 3, 0.2, tint("#fffaf0"));
+  s.stroke(sign, { closed: true, w: 1.8 });
+  s.text(WEDDING.initials, cx, top + 0.16, 0.045);
+}
+
+const varmala: Room = {
+  name: "varmala",
+  mood: ev("varmala").tagline,
+  left(s) {
+    wash(s, VAR.wall);
+    swags(s, 0.0, 1.0, 0.04, 5, VAR.drape);
+    drapePanel(s, 0.06, 0.06, 0.1, VAR.drape2);
+    drapePanel(s, 0.84, 0.06, 0.1, VAR.drape2);
+    flowerWall(s, 0.22, 0.78, 0.16, 0.98);
+    mithilaBand(s, 0.22, 0.78, 0.9, 0.04);
+  },
+  right(s) {
+    wash(s, VAR.wall);
+    swags(s, 0.0, 1.0, 0.04, 5, VAR.drape);
+    inviteCard(s, ev("varmala"), 0.28, 0.16, 0.44, 0.46, VAR.accent);
+    // hers: kalire; his: the maur
+    s.line(0.14, 0.08, 0.14, 0.2, { w: 1 });
+    kalira(s, 0.14, 0.2, 0.1);
+    s.text("kalire", 0.14, 0.5, 0.032, { weight: 500 });
+    maur(s, 0.86, 0.46, 0.3);
+    s.text("maur", 0.86, 0.5, 0.032, { weight: 500 });
+    // a pair of fish under the card
+    mithilaFish(s, 0.42, 0.72, 0.13, 1);
+    mithilaFish(s, 0.58, 0.72, 0.13, -1);
+    // stacked chooda bangles in red and ivory
+    for (let k = 0; k < 9; k++) {
+      const p = s.ellipsePts(0.14, 0.66 + k * 0.012, 0.045, 0.012);
+      s.fill(p, tint(k % 3 === 2 ? PUNJAB.ivory : PUNJAB.chooda), { alpha: 0.9, jitter: 0.1 });
+      s.stroke(p, { closed: true, w: 1.1 });
+    }
+    s.text("chooda", 0.14, 0.81, 0.03, { weight: 500 });
+  },
+  floor(s) {
+    if (look.color) s.washAll(tint(VAR.floor), 1);
+    tiles(s, 6, 0.35);
+    // a red aisle up to the stage, edged with petals
+    const run = [F(0.34, 0.42), F(1.0, 0.42), F(1.0, 0.58), F(0.34, 0.58)];
+    s.sticker(run, 2, 0.1, tint(VAR.carpet));
+    s.stroke(run, { closed: true, w: 1.6 });
+    for (let a = 0.38; a < 1; a += 0.06)
+      for (const b of [0.4, 0.6]) {
+        const [px, py] = F(a, b);
+        s.blob(px, py, 0.008, 0.006, tint(MARIGOLD[(Math.round(a * 50) + (b > 0.5 ? 1 : 0)) % 3]), { w: 1 });
+      }
+    s.shadow([F(0.02, 0.16), F(0.34, 0.16), F(0.34, 0.84), F(0.02, 0.84)], 0.24, 16);
+    petals(s, 50, ["#e85d75", "#fffaf0", MARIGOLD[0]]);
+  },
+  popups: isoLayers([
+    (iso) => {
+      // the stage against the flower wall, two thrones for the couple
+      iso.box(0.02, 0.18, 0, 0.3, 0.64, 0.06, WHITE, { color: VAR.stage });
+      iso.box(0.03, 0.22, 0.06, 0.24, 0.56, 0.006, WHITE, { color: VAR.carpet });
+      throne(iso, 0.04, 0.28, 0.066, 0.18, VAR.seat);
+      throne(iso, 0.04, 0.54, 0.066, 0.18, VAR.seat);
+    },
+    (iso) => {
+      // flower pillars at the front of the stage, a brass tray with the two garlands
+      flowerPillar(iso, 0.33, 0.17, 0.62);
+      flowerPillar(iso, 0.33, 0.83, 0.62);
+      iso.box(0.36, 0.3, 0, 0.12, 0.12, 0.14, WHITE, { color: GOLD });
+      iso.cyl(0.42, 0.36, 0.14, 0.07, 0.012, WHITE, { color: "#f0cf6e" });
+      iso.at([0.42, 0.36, 0.152], (s, [x, y], u) => {
+        varmalaRing(s, x - 0.02 * u, y - 0.004 * u, 0.045 * u, 0.02 * u, true);
+        varmalaRing(s, x + 0.02 * u, y - 0.014 * u, 0.045 * u, 0.02 * u, true);
+      });
+      sinhora(iso, 0.4, 0.4, 0.152);
+      dhol(iso, 0.82, 0.86);
+    },
+  ]),
+};
+
+export const ROOMS: Room[] = [engagement, haldi, varmala, reception];
 
 // ---------------------------------------------------------------------------
 // covers
@@ -1041,6 +1004,10 @@ export function drawFrontCover(s: Sketch) {
   ])
     flower(s, x, y, 0.018, MARIGOLD[0]);
   garland(s, 0.1, 0.9, 0.06, 0.08, 0.013);
+  // the two families: a pair of Mithila fish round a lotus
+  mithilaFish(s, 0.4, 0.92, 0.09, 1);
+  mithilaFish(s, 0.6, 0.92, 0.09, -1);
+  lotus(s, 0.5, 0.9, 0.028);
   s.text(WEDDING.hosts, 0.5, 0.3, 0.035, { weight: 500 });
   s.text(WEDDING.couple[0], 0.5, 0.42, 0.11);
   s.text("&", 0.5, 0.52, 0.06, { weight: 500 });
@@ -1057,5 +1024,8 @@ export function drawFrontCover(s: Sketch) {
 
 export function drawBackCover(s: Sketch) {
   if (look.color) s.washAll(tint("#fbe9e1"), 1);
-  s.text("with love", 0.5, 0.5, 0.06, { weight: 500 });
+  phulkari(s, 0.36, 0.26, 0.28, 0.16, 3);
+  s.text("with love", 0.5, 0.52, 0.06, { weight: 500 });
+  s.text(`${WEDDING.couple[0]} & ${WEDDING.couple[1]}`, 0.5, 0.6, 0.04, { weight: 500 });
+  mithilaBand(s, 0.3, 0.7, 0.68, 0.035);
 }

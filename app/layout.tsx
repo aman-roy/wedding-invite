@@ -2,10 +2,11 @@ import type { Metadata, Viewport } from "next";
 import "@fontsource/caveat/500.css";
 import "@fontsource/caveat/700.css";
 import "./globals.css";
+import { WEDDING } from "@/lib/wedding";
 
 export const metadata: Metadata = {
-  title: "unfold — a journal house",
-  description: "A pop-up book of rooms, drawn in blue ink.",
+  title: `${WEDDING.couple[0]} & ${WEDDING.couple[1]} · wedding invite`,
+  description: "You are invited. Open the pop-up book.",
 };
 
 export const viewport: Viewport = {
