@@ -7,7 +7,7 @@ function downloadIcs(ev: WeddingEvent) {
   const blob = new Blob([icsFor(ev)], { type: "text/calendar" });
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
-  a.download = `${WEDDING.couple.join("-")}-${ev.key}.ics`;
+  a.download = `${WEDDING.couple.join("-").toLowerCase()}-${ev.key}.ics`;
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
@@ -43,27 +43,27 @@ export default function EventCard({ ev, onClose }: { ev: WeddingEvent; onClose: 
           <div className="ev-tagline">{ev.tagline}</div>
           <div className="ev-rule" aria-hidden="true" />
           <dl className="ev-facts">
-            <dt>when</dt>
+            <dt>When</dt>
             <dd>
               {fmtDate(ev.start)}
               <br />
               {fmtTime(ev.start)} onwards
             </dd>
-            <dt>where</dt>
+            <dt>Where</dt>
             <dd>
               {ev.venue}
               <br />
               <span className="ev-small">{ev.address}</span>
             </dd>
-            <dt>wear</dt>
+            <dt>Wear</dt>
             <dd>{ev.dress}</dd>
           </dl>
           <div className="ev-actions">
             <a className="ev-stamp" href={map} target="_blank" rel="noreferrer">
-              open the map
+              Open the map
             </a>
             <button className="ev-stamp" onClick={() => downloadIcs(ev)}>
-              add to calendar
+              Add to calendar
             </button>
           </div>
         </div>

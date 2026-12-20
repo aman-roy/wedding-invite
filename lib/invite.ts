@@ -597,11 +597,11 @@ const reception: Room = {
 };
 
 // ---------------------------------------------------------------------------
-// two families: Punjabi (phulkari, kalire, chooda, dhol) and Bihari / Mithila (madhubani fish
-// and lotus, the maur crown, the red sinhora for sindoor)
+// two families: Punjabi (phulkari, dhol) and Bihari / Mithila (madhubani fish and lotus, the red
+// sinhora for sindoor)
 
-const PUNJAB = { phul: "#d9435c", thread: "#f7b733", chooda: "#d93a4a", ivory: "#fff3dc" };
-const MITHILA = { red: "#e04848", fish: "#f08a3c", fin: "#3fa79b", lotus: "#f08bb6", leaf: "#7cc47a", maur: "#fff3d6" };
+const PUNJAB = { phul: "#d9435c", thread: "#f7b733", ivory: "#fff3dc" };
+const MITHILA = { red: "#e04848", fish: "#f08a3c", fin: "#3fa79b", lotus: "#f08bb6", leaf: "#7cc47a" };
 
 /** A phulkari panel: rows of embroidered diamonds in golden thread on a rose ground. */
 function phulkari(s: Sketch, x: number, y: number, w: number, h: number, n = 4) {
@@ -693,45 +693,6 @@ function mithilaBand(s: Sketch, x1: number, x2: number, y: number, h = 0.045, c 
   }
 }
 
-/** Punjabi kalire: a golden dome with strands of beads and little leaves hanging from it. */
-function kalira(s: Sketch, x: number, y: number, w: number) {
-  s.line(x, y - 0.05, x, y, { w: 1.2 });
-  const dome: Pt[] = s.ellipsePts(x, y + w * 0.3, w / 2, w * 0.32, Math.PI, Math.PI * 2, 14);
-  s.sticker(dome, 2, 0.14, tint(GOLD));
-  s.stroke(dome, { closed: true, w: 1.6 });
-  for (const k of [-0.25, 0, 0.25]) s.line(x + k * w * 0.9, y + w * 0.3, x + k * w * 0.4, y + w * 0.02, { w: 0.9, alpha: 0.7 });
-  for (let k = 0; k <= 6; k++) {
-    const sx = x - w / 2 + (k * w) / 6;
-    const len = w * (0.7 + ((k * 5) % 3) * 0.28);
-    s.line(sx, y + w * 0.3, sx, y + w * 0.3 + len, { w: 0.9 });
-    for (let b = 0.2; b < 0.9; b += 0.25) s.blob(sx, y + w * 0.3 + len * b, 0.004, 0.004, tint(k % 2 ? GOLD : PUNJAB.ivory), { w: 0.8 });
-    almondLeaf(s, sx, y + w * 0.3 + len + 0.012, 0.012, 0, GOLD);
-  }
-}
-
-/** The maur: the tall crown a Bihari groom wears, cream with red and green cut-paper work. */
-function maur(s: Sketch, x: number, y: number, h: number) {
-  const w = h * 0.6;
-  const fan = s.ellipsePts(x, y - h * 0.55, w * 0.5, h * 0.45, 0, -Math.PI, 18);
-  const outline: Pt[] = [[x - w * 0.32, y], [x + w * 0.32, y], [x + w * 0.5, y - h * 0.55], ...fan, [x - w * 0.5, y - h * 0.55]];
-  s.sticker(outline, 4, 0.2, tint(MITHILA.maur));
-  s.stroke(outline, { closed: true, w: 2 });
-  // scalloped crest
-  fan.forEach(([px, py], i) => {
-    if (i % 2 === 0) s.blob(px, py - 0.008, 0.009, 0.009, tint(i % 4 ? MITHILA.red : MITHILA.leaf), { w: 1 });
-  });
-  // ribs fanning up from the band
-  for (let k = -3; k <= 3; k++) s.line(x + k * w * 0.05, y - h * 0.12, x + k * w * 0.13, y - h * 0.82, { w: 0.9, alpha: 0.6 });
-  // band
-  const band = s.rectPts(x - w * 0.33, y - h * 0.12, w * 0.66, h * 0.12);
-  s.fill(band, tint(MITHILA.red), { alpha: 0.9, jitter: 0.2 });
-  s.stroke(band, { closed: true, w: 1.4 });
-  for (let k = -2; k <= 2; k++) s.circle(x + k * w * 0.12, y - h * 0.06, 0.006, { w: 0.9 });
-  // a lotus medallion and a little finial
-  lotus(s, x, y - h * 0.4, h * 0.13);
-  s.blob(x, y - h - 0.02, 0.012, 0.016, tint(MITHILA.red), { w: 1.2 });
-}
-
 /** A Punjabi dhol on the floor, with its rope lacing. */
 function dhol(iso: Iso, a: number, b: number, r = 0.055, h = 0.13) {
   iso.cyl(a, b, 0, r, h, WHITE, { color: "#d9435c" });
@@ -758,6 +719,22 @@ function varmalaRing(s: Sketch, x: number, y: number, rx: number, ry: number, ma
   }
 }
 
+/** A varmala hung on a wall from a nail: a long loop of roses, jasmine and marigolds. */
+function hangingGarland(s: Sketch, x: number, top: number, w: number, h: number) {
+  const colors = ["#e85d75", "#fffaf0", MARIGOLD[0]];
+  s.circle(x, top, 0.006, { w: 1.2 });
+  const n = 26;
+  for (let k = 0; k <= n; k++) {
+    const t = (k / n) * Math.PI * 2;
+    const px = x + Math.sin(t) * w * 0.5;
+    const py = top + 0.02 + (1 - Math.cos(t)) * 0.5 * h;
+    s.blob(px, py, 0.012, 0.011, tint(colors[k % 3]), { w: 1 });
+  }
+  // a tassel at the bottom
+  for (const dx of [-0.01, 0, 0.01]) s.line(x, top + h + 0.03, x + dx, top + h + 0.07, { w: 1.1 });
+  s.blob(x, top + h + 0.03, 0.01, 0.01, tint(GOLD), { w: 1.1 });
+}
+
 /** A sofa or throne seat with a rounded back. */
 function throne(iso: Iso, a: number, b0: number, z: number, w: number, color: string) {
   iso.box(a + 0.015, b0, z, 0.15, w, 0.1, WHITE, { color: GOLD });
@@ -766,18 +743,6 @@ function throne(iso: Iso, a: number, b0: number, z: number, w: number, color: st
   iso.at([a + 0.015, b0 + w / 2, z + 0.28], (s, [x, y], u) => {
     const crest: Pt[] = s.ellipsePts(x, y + 0.01 * u, w * 0.36 * u, 0.09 * u, Math.PI, Math.PI * 2, 14);
     s.shape(crest, tint(GOLD), { mask: true, w: 1.6 });
-    s.shape(s.ellipsePts(x, y - 0.025 * u, 0.03 * u, 0.035 * u), tint(color), { mask: true, w: 1.2 });
-  });
-}
-
-/** A pillar wound with marigolds and topped with a rose ball. */
-function flowerPillar(iso: Iso, a: number, b: number, h: number) {
-  iso.cyl(a, b, 0, 0.03, 0.03, WHITE, { color: "#efd6ae" });
-  iso.cyl(a, b, 0.03, 0.016, h - 0.03, WHITE, { color: GOLD });
-  iso.at([a, b, h], (s, [x, y], u) => {
-    for (let k = 0; k < 14; k++) s.blob(x + Math.sin(k * 1.4) * 0.012 * u, y + (0.02 + k * 0.038) * u, 0.011 * u, 0.01 * u, tint(MARIGOLD[k % 3]), { w: 1, mask: true });
-    s.shape(s.ellipsePts(x, y - 0.012 * u, 0.035 * u, 0.035 * u), tint("#e85d75"), { mask: true, w: 1.5 });
-    for (let k = 0; k < 6; k++) s.circle(x + Math.cos(k) * 0.018 * u, y - 0.012 * u + Math.sin(k) * 0.018 * u, 0.007 * u, { w: 0.8 });
   });
 }
 
@@ -812,10 +777,6 @@ const engagement: Room = {
     mithilaFish(s, 0.4, 0.78, 0.16, 1);
     mithilaFish(s, 0.6, 0.78, 0.16, -1);
     lotus(s, 0.5, 0.72, 0.035);
-    for (const x of [0.12, 0.88]) {
-      s.line(x, 0.07, x, 0.2, { w: 1 });
-      kalira(s, x, 0.2, 0.07);
-    }
   },
   floor(s) {
     if (look.color) s.washAll(tint(ENG.floor), 1);
@@ -928,28 +889,17 @@ const varmala: Room = {
     drapePanel(s, 0.06, 0.06, 0.1, VAR.drape2);
     drapePanel(s, 0.84, 0.06, 0.1, VAR.drape2);
     flowerWall(s, 0.22, 0.78, 0.16, 0.98);
-    mithilaBand(s, 0.22, 0.78, 0.9, 0.04);
   },
   right(s) {
     wash(s, VAR.wall);
     swags(s, 0.0, 1.0, 0.04, 5, VAR.drape);
     inviteCard(s, ev("varmala"), 0.28, 0.16, 0.44, 0.46, VAR.accent);
-    // hers: kalire; his: the maur
-    s.line(0.14, 0.08, 0.14, 0.2, { w: 1 });
-    kalira(s, 0.14, 0.2, 0.1);
-    s.text("kalire", 0.14, 0.5, 0.032, { weight: 500 });
-    maur(s, 0.86, 0.46, 0.3);
-    s.text("maur", 0.86, 0.5, 0.032, { weight: 500 });
+    // the two garlands, hung up and waiting
+    hangingGarland(s, 0.14, 0.1, 0.075, 0.3);
+    hangingGarland(s, 0.86, 0.1, 0.075, 0.3);
     // a pair of fish under the card
     mithilaFish(s, 0.42, 0.72, 0.13, 1);
     mithilaFish(s, 0.58, 0.72, 0.13, -1);
-    // stacked chooda bangles in red and ivory
-    for (let k = 0; k < 9; k++) {
-      const p = s.ellipsePts(0.14, 0.66 + k * 0.012, 0.045, 0.012);
-      s.fill(p, tint(k % 3 === 2 ? PUNJAB.ivory : PUNJAB.chooda), { alpha: 0.9, jitter: 0.1 });
-      s.stroke(p, { closed: true, w: 1.1 });
-    }
-    s.text("chooda", 0.14, 0.81, 0.03, { weight: 500 });
   },
   floor(s) {
     if (look.color) s.washAll(tint(VAR.floor), 1);
@@ -976,8 +926,6 @@ const varmala: Room = {
     },
     (iso) => {
       // flower pillars at the front of the stage, a brass tray with the two garlands
-      flowerPillar(iso, 0.33, 0.17, 0.62);
-      flowerPillar(iso, 0.33, 0.83, 0.62);
       iso.box(0.36, 0.3, 0, 0.12, 0.12, 0.14, WHITE, { color: GOLD });
       iso.cyl(0.42, 0.36, 0.14, 0.07, 0.012, WHITE, { color: "#f0cf6e" });
       iso.at([0.42, 0.36, 0.152], (s, [x, y], u) => {
@@ -1018,14 +966,14 @@ export function drawFrontCover(s: Sketch) {
   const g = getGuest();
   if (g) {
     s.line(0.3, 0.8, 0.7, 0.795, { w: 1.2 });
-    s.text(`for ${g}`, 0.5, 0.84, 0.042);
+    s.text(`For ${g}`, 0.5, 0.84, 0.042);
   }
 }
 
 export function drawBackCover(s: Sketch) {
   if (look.color) s.washAll(tint("#fbe9e1"), 1);
   phulkari(s, 0.36, 0.26, 0.28, 0.16, 3);
-  s.text("with love", 0.5, 0.52, 0.06, { weight: 500 });
+  s.text("With love", 0.5, 0.52, 0.06, { weight: 500 });
   s.text(`${WEDDING.couple[0]} & ${WEDDING.couple[1]}`, 0.5, 0.6, 0.04, { weight: 500 });
   mithilaBand(s, 0.3, 0.7, 0.68, 0.035);
 }

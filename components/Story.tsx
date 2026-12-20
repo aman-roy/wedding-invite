@@ -28,7 +28,7 @@ export default function Story({ onClose }: { onClose: () => void }) {
       <article className="ev-card ev-story">
         <div className="ev-inner">
           <div className="ev-hosts">{WEDDING.couple.join(" & ")}</div>
-          <h2 className="ev-name">our story</h2>
+          <h2 className="ev-name">Our story</h2>
           <div className="ev-rule" aria-hidden="true" />
           {WEDDING.story.map((c) => (
             <section key={c.title} className="story-chapter">

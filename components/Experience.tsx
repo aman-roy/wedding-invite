@@ -117,7 +117,7 @@ export default function Experience() {
           <HandUnderline />
         </div>
         <button className={`hand-btn story-btn ${writing ? "is-hidden" : ""}`} onClick={() => setStory(true)}>
-          our story
+          Our story
         </button>
       </header>
 
@@ -135,7 +135,7 @@ export default function Experience() {
             <ContactShadows position={[0, -0.04, 0]} scale={5} resolution={512} far={1.4} blur={2.4} opacity={0.32} color="#2a2350" frames={Infinity} />
           </Canvas>
         )}
-        {!tex && <div className="loading">sharpening pencils…</div>}
+        {!tex && <div className="loading">Unfolding…</div>}
       </div>
 
       <button
@@ -158,10 +158,10 @@ export default function Experience() {
         {open ? (
           <>
             <div className="room-name">{eventByKey(current.name)?.name ?? current.name}</div>
-            <div className="room-mood">{eventByKey(current.name) ? `${fmtDay(eventByKey(current.name)!.start)} · tap the card` : ""}</div>
+            <div className="room-mood">{eventByKey(current.name) ? `${fmtDay(eventByKey(current.name)!.start)} · Tap the card` : ""}</div>
           </>
         ) : (
-          <div className="room-mood">you&apos;re invited · tap the cover to open</div>
+          <div className="room-mood">You&apos;re invited · Tap the cover to open</div>
         )}
       </footer>
       {card && eventByKey(card) && (
