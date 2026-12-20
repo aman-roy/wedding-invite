@@ -1,0 +1,161 @@
+# Deploying the wedding invite
+
+Instructions for an AI agent (or a person) to build and publish this site. Follow the steps in
+order; each one ends on a check that must pass before moving on.
+
+- Live site: https://aman-roy.github.io/wedding-invite/
+- Source repo: https://github.com/aman-roy/wedding-invite (branch `main`)
+- Hosting: GitHub Pages, served from the `gh-pages` branch, which holds only the built files.
+  `scripts/deploy.sh` builds the site and force-pushes it there. There is no GitHub Actions
+  workflow: the `aman-roy` token lacks the `workflow` scope, so publishing is always this script.
+
+## What the site is
+
+A static Next.js export (`output: "export"` in `next.config.ts`): plain HTML, JS and CSS in `out/`,
+no server. The 3D pop-up book is drawn in the browser at load time, so there are no image assets
+to manage. `BASE_PATH` must be `/wedding-invite` for the GitHub Pages build (the site lives under
+that sub-path) and empty for a local preview; the deploy script sets it.
+
+## 1. Prerequisites
+
+Run these and confirm each result:
+
+```bash
+node -v                         # v20 or newer
+gh auth status                  # lists the account aman-roy
+gh auth token -u aman-roy >/dev/null && echo token-ok
+```
+
+The machine may have several GitHub accounts logged in, and the *active* one may not be
+`aman-roy`. Every GitHub action below therefore uses `aman-roy`'s token explicitly; switching the
+active account is not needed. If `aman-roy` is missing, stop and ask the user to run
+`gh auth login` for that account.
+
+**Done when:** `token-ok` prints.
+
+## 2. Get the code
+
+If the repo is already on disk, `cd` into it and run `git status`: it should be clean, or contain
+only the changes you were asked to make. Otherwise:
+
+```bash
+git clone https://github.com/aman-roy/wedding-invite.git
+cd wedding-invite
+```
+
+Then install exactly the locked dependencies:
+
+```bash
+npm ci
+```
+
+**Done when:** `npm ci` exits 0.
+
+## 3. Make the requested change (if any)
+
+| To change | Edit |
+|-----------|------|
+| Names, initials, dates, times, venues, addresses, taglines, dress codes, "Our story" text | `lib/wedding.ts` |
+| Drawings in the rooms and on the covers | `lib/invite.ts` |
+| Loading and "tap to open" messages, buttons, captions | `components/Experience.tsx` |
+| The event card that opens when a guest taps it | `components/EventCard.tsx` |
+| Default font and line steadiness | `lib/fonts.ts` |
+| Colours, sizes, layout of the page around the book | `app/globals.css` |
+
+Conventions the site follows:
+
+- Proper capitalisation: names and places capitalised, sentence case for taglines and messages.
+- The number of events must equal the number of rooms: `N` in `lib/fold.ts`, `ROOMS` in
+  `lib/invite.ts` and `WEDDING.events` in `lib/wedding.ts` all line up. Adding or removing an event
+  means drawing or removing a room, not only editing data.
+- Event `start`/`end` are local times without a zone (`"2027-02-10T17:00"`).
+
+**Done when:** the files reflect exactly what was asked, nothing more.
+
+## 4. Check it builds and looks right
+
+```bash
+npx tsc --noEmit
+rm -rf out && npx next build
+```
+
+Both must exit 0, and the build output must end with `(Static) prerendered as static content`.
+
+Then preview the local build (this `out/` has no base path, so it works at the server root):
+
+```bash
+python3 -m http.server 4180 --bind 127.0.0.1 -d out
+```
+
+Open http://127.0.0.1:4180/ and walk through it: the cover appears with "Tap to open the invite";
+tapping unfolds the book; the arrows and "Our story" appear only after it opens; every room shows
+its invite card; tapping a card opens the details. Add `?to=the%20sharma%20family` to check the
+guest name on the cover. If you have a headless browser, take screenshots of the cover and each
+room and look at them; if you don't, at least fetch the page and confirm any changed text appears.
+
+Stop the server afterwards by its process ID (`kill <pid>`). Avoid `pkill -f <pattern>`: the
+pattern can match the shell running the command and kill it.
+
+**Done when:** both commands pass and the preview shows the change working, with nothing else broken.
+
+## 5. Commit and push the source
+
+Commit with the repo's configured git identity, then push the current branch to `main` with
+`aman-roy`'s token:
+
+```bash
+git add -A
+git commit -m "<what changed, in one line>"
+TOKEN="$(gh auth token -u aman-roy)"
+git -c credential.helper= -c "credential.helper=!f() { echo username=aman-roy; echo password=$TOKEN; }; f" \
+  push origin HEAD:main
+```
+
+The local branch may be called something other than `main` (on the original machine it is
+`invite`); `HEAD:main` pushes whichever branch you're on. If the push is rejected because `main`
+moved, pull first (`git pull --rebase origin main`, same credential flags), re-run step 4, then push.
+
+**Done when:** `git log origin/main -1` shows your commit.
+
+## 6. Publish
+
+```bash
+scripts/deploy.sh
+```
+
+It rebuilds with `BASE_PATH=/wedding-invite`, adds `.nojekyll` (without it GitHub Pages hides the
+`_next/` folder), and force-pushes `out/` to `gh-pages`. Force-pushing is expected: that branch
+only ever holds the latest build. It prints `deployed: https://aman-roy.github.io/wedding-invite/`.
+
+Note: after this, `out/` contains the base-path build, which does not work in the local preview
+from step 4. Rebuild with `npx next build` before previewing locally again.
+
+**Done when:** the script prints the `deployed:` line.
+
+## 7. Verify the live site
+
+GitHub Pages takes one to two minutes to publish. Wait, then:
+
+```bash
+GH_TOKEN="$(gh auth token -u aman-roy)" gh api repos/aman-roy/wedding-invite/pages/builds/latest --jq .status
+curl -s -o /dev/null -w "%{http_code}\n" https://aman-roy.github.io/wedding-invite/
+```
+
+The first must print `built` (if it prints `building`, wait and retry), the second `200`. Then
+confirm your change is live: fetch the page or its CSS/JS and grep for a changed string, or open
+the live site in a headless browser and repeat the walk-through from step 4.
+
+**Done when:** status is `built`, the page returns 200, and the change is visible on the live site.
+Report the live link and what you checked to the user.
+
+## Troubleshooting
+
+| Symptom | Cause and fix |
+|---------|---------------|
+| Push refused: "refusing to allow an OAuth App to create or update workflow" | A file under `.github/workflows/` was added. The token can't push workflows: remove it, or ask the user to run `gh auth refresh -u aman-roy -s workflow`. |
+| Push authenticates as the wrong user / 403 | The credential flags were left off, so git used the active account. Use the exact push commands above. |
+| Live site is a blank page, or its JS/CSS return 404 | Built without `BASE_PATH=/wedding-invite`, or `.nojekyll` missing. Deploy with `scripts/deploy.sh` only. |
+| Local preview is blank, with 404s for `/wedding-invite/_next/...` | `out/` is the deploy build. Run `rm -rf out && npx next build` and preview again. |
+| `tsc` errors pointing into `out/` | `out` must stay in `exclude` in `tsconfig.json`. |
+| Pages build status `errored` | Re-run `scripts/deploy.sh`; if it errors again, check `gh api repos/aman-roy/wedding-invite/pages/builds/latest`. |
+| Rooms appear only after a long wait, or not at all | Rooms are drawn in background workers (`lib/bake.worker.ts`), with an automatic fallback to the main thread. Check the browser console for errors from the worker. |
