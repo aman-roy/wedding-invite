@@ -1134,3 +1134,156 @@ textarea {
   font-size: 21px;
   line-height: 1.35;
 }
+
+/* ---- backdrop: faint wedding decorations behind the book ---------------- */
+
+.backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0.34;
+}
+
+.backdrop svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.bd-line {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.2;
+  stroke-linecap: round;
+}
+
+.bd-shape {
+  stroke: var(--ink);
+  stroke-width: 1;
+  fill-opacity: 0.75;
+}
+
+.bd-strands,
+.bd-rangoli {
+  position: absolute;
+  left: 0;
+}
+
+.bd-strands {
+  top: 0;
+  width: clamp(92px, 13vw, 170px);
+}
+
+.bd-rangoli {
+  bottom: 0;
+  width: clamp(110px, 17vw, 210px);
+}
+
+.bd-right {
+  left: auto;
+  right: 0;
+  transform: scaleX(-1);
+}
+
+.bd-sway {
+  transform-box: fill-box;
+  transform-origin: 50% 0;
+  animation: bd-sway 7s ease-in-out infinite;
+}
+
+@keyframes bd-sway {
+  0%, 100% { transform: rotate(-1.1deg); }
+  50% { transform: rotate(1.1deg); }
+}
+
+.bd-petal {
+  position: absolute;
+  border: 1px solid var(--ink);
+  border-radius: 80% 20% 80% 20%;
+  opacity: 0.8;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bd-sway {
+    animation: none;
+  }
+}
+
+/* ---- countdown to the wedding ------------------------------------------- */
+
+.countdown {
+  position: absolute;
+  top: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2;
+  text-align: center;
+  pointer-events: none;
+  white-space: nowrap;
+  animation: fade-in 0.8s ease both;
+  transition: opacity 0.2s ease;
+}
+
+.countdown.is-hidden {
+  opacity: 0;
+}
+
+.cd-label {
+  font-size: 17px;
+  opacity: 0.7;
+}
+
+.cd-units {
+  display: flex;
+  justify-content: center;
+  margin-top: 4px;
+}
+
+.cd-unit {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 62px;
+  padding: 0 8px;
+}
+
+.cd-unit + .cd-unit {
+  border-left: 1px solid rgba(196, 22, 28, 0.25);
+}
+
+.cd-num {
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1.05;
+  font-variant-numeric: tabular-nums;
+}
+
+.cd-name {
+  font-size: 14px;
+  opacity: 0.65;
+}
+
+@media (max-width: 640px) {
+  .countdown {
+    top: 70px;
+  }
+  .cd-unit {
+    min-width: 54px;
+    padding: 0 6px;
+  }
+  .cd-num {
+    font-size: 26px;
+  }
+}
+
+/* the button sits over the marigold strands on narrow screens */
+.story-btn {
+  background: var(--paper);
+}
+
+.story-btn:hover {
+  background: #f3e9e4;
+}

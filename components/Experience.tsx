@@ -6,6 +6,8 @@ import { ContactShadows } from "@react-three/drei";
 import Book from "./Book";
 import EventCard from "./EventCard";
 import Story from "./Story";
+import Backdrop from "./Backdrop";
+import Countdown from "./Countdown";
 import { eventByKey, fmtDay } from "@/lib/wedding";
 import { HandArrow } from "./Hand";
 import { logicalOf } from "@/lib/fold";
@@ -147,6 +149,8 @@ export default function Experience() {
 
   return (
     <main className="stage">
+      <Backdrop />
+      {tex && <Countdown hidden={writing} />}
       <header className="topbar">
         <button className={`hand-btn story-btn ${open && !writing ? "" : "is-hidden"}`} onClick={() => setStory(true)} tabIndex={open ? 0 : -1}>
           Our story
