@@ -59,7 +59,7 @@ npm ci
 
 | To change | Edit |
 |-----------|------|
-| Names, initials, dates, times, venues, addresses, taglines, dress codes, "Our story" text | `lib/wedding.ts` |
+| Names, initials, dates, times, venues, addresses, taglines, dress codes | `lib/wedding.ts` |
 | Drawings in the rooms and on the covers | `lib/invite.ts` |
 | Loading and "tap to open" messages, buttons, captions | `components/Experience.tsx` |
 | The event card that opens when a guest taps it | `components/EventCard.tsx` |
@@ -92,7 +92,7 @@ python3 -m http.server 4180 --bind 127.0.0.1 -d out
 ```
 
 Open http://127.0.0.1:4180/ and walk through it: the cover appears with "Tap to open the invite";
-tapping unfolds the book; the arrows and "Our story" appear only after it opens; every room shows
+tapping unfolds the book; the arrows and music button appear only after it opens; every room shows
 its invite card; tapping a card opens the details. Add `?to=the%20sharma%20family` to check the
 guest name on the cover. If you have a headless browser, take screenshots of the cover and each
 room and look at them; if you don't, at least fetch the page and confirm any changed text appears.

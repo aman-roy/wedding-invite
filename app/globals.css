@@ -1117,24 +1117,6 @@ textarea {
   background: rgba(196, 22, 28, 0.06);
 }
 
-.ev-story .ev-inner { background-color: #fdeee8; }
-
-.story-chapter {
-  margin: 0 0 14px;
-}
-
-.story-chapter h3 {
-  margin: 0 0 2px;
-  font-size: 24px;
-  font-weight: 700;
-}
-
-.story-chapter p {
-  margin: 0;
-  font-size: 21px;
-  line-height: 1.35;
-}
-
 /* ---- backdrop: faint wedding decorations behind the book ---------------- */
 
 .backdrop {
@@ -1288,7 +1270,7 @@ textarea {
   background: #f3e9e4;
 }
 
-/* the music button sits top left, "Our story" top right */
+/* the music button sits top left */
 .music-btn {
   margin-right: auto;
   font-size: 20px;

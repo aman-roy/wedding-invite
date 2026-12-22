@@ -23,11 +23,6 @@ export const WEDDING = {
   hosts: "Together with their families",
   // The countdown at the top of the page runs to the varmala, in India time whoever is looking.
   countdown: { at: "2027-02-10T17:00:00+05:30", label: "Until the wedding", after: "Just married" },
-  // "our story": a few short chapters. PLACEHOLDER until the couple sends theirs.
-  story: [
-    { title: "Two families", text: "She grew up in Punjab, he grew up in Bihar." },
-    { title: "And then", text: "The rest of the story is coming soon." },
-  ] as { title: string; text: string }[],
   events: [
     {
       key: "engagement",

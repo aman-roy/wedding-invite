@@ -5,7 +5,6 @@ import { Canvas } from "@react-three/fiber";
 import { ContactShadows } from "@react-three/drei";
 import Book from "./Book";
 import EventCard from "./EventCard";
-import Story from "./Story";
 import Backdrop from "./Backdrop";
 import Countdown from "./Countdown";
 import { eventByKey, fmtDay } from "@/lib/wedding";
@@ -30,8 +29,7 @@ export default function Experience() {
   const [pending, setPending] = useState(false); // tapped to open before the rooms were drawn
   const [tick, setTick] = useState(0); // which OPENING message is showing
   const [card, setCard] = useState<string | null>(null); // event key whose invite card is open
-  const [story, setStory] = useState(false);
-  const writing = card !== null || story;
+  const writing = card !== null;
   const drag = useRef({ x: 0, startX: 0, active: false });
 
   // The song (public/song.mp3, 50 seconds): starts on the tap that opens the invite and loops.
@@ -172,9 +170,6 @@ export default function Experience() {
         <button className={`hand-btn story-btn music-btn ${open && !writing ? "" : "is-hidden"}`} onClick={toggleSong} tabIndex={open ? 0 : -1}>
           {playing ? "Pause music" : "Play music"}
         </button>
-        <button className={`hand-btn story-btn ${open && !writing ? "" : "is-hidden"}`} onClick={() => setStory(true)} tabIndex={open ? 0 : -1}>
-          Our story
-        </button>
       </header>
 
       <div className="canvas-wrap" onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp} onDoubleClick={() => setBookOpen(!open)}>
@@ -233,7 +228,6 @@ export default function Experience() {
           }}
         />
       )}
-      {story && <Story onClose={() => setStory(false)} />}
     </main>
   );
 }
