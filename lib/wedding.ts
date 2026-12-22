@@ -11,9 +11,10 @@ export type WeddingEvent = {
   dress: string;
 };
 
-// Names, dates and venues are real; taglines and dress codes are still stand-ins.
+// Names, dates, venues and the dress code are real; taglines are still stand-ins.
 // End times aren't known yet: they're guesses, used only by the add-to-calendar file.
 const EMERALD = { venue: "Emerald Luxury Banquet Hall", address: "Downtown 44, Dadwal, Pathankot, Punjab" };
+const DRESS = "None! Just wear something you love and feel your best in.";
 const GREEN_GATE = { venue: "The Green Gate Resort", address: "Dhokalwadi, Mulshi, Pune" };
 
 export const WEDDING = {
@@ -31,7 +32,7 @@ export const WEDDING = {
       start: "2027-01-25T17:00",
       end: "2027-01-25T21:00",
       ...EMERALD,
-      dress: "Indo-western, jewel tones",
+      dress: DRESS,
     },
     {
       key: "haldi",
@@ -40,7 +41,7 @@ export const WEDDING = {
       start: "2027-02-10T12:00",
       end: "2027-02-10T15:00",
       ...GREEN_GATE,
-      dress: "Yellow, and clothes you don't mind ruining",
+      dress: DRESS,
     },
     {
       key: "varmala",
@@ -49,7 +50,7 @@ export const WEDDING = {
       start: "2027-02-10T17:00",
       end: "2027-02-10T19:30",
       ...GREEN_GATE,
-      dress: "Traditional, reds and golds welcome",
+      dress: DRESS,
     },
     {
       key: "reception",
@@ -58,7 +59,7 @@ export const WEDDING = {
       start: "2027-02-10T20:00",
       end: "2027-02-10T23:59",
       ...GREEN_GATE,
-      dress: "Black tie, ivory and champagne",
+      dress: DRESS,
     },
   ] satisfies WeddingEvent[],
 };
