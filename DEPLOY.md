@@ -3,7 +3,10 @@
 Instructions for an AI agent (or a person) to build and publish this site. Follow the steps in
 order; each one ends on a check that must pass before moving on.
 
-- Live site: https://aman-roy.github.io/wedding-invite/
+- Live site: https://mallikankiit.love/ (the old address, https://aman-roy.github.io/wedding-invite/,
+  redirects to it)
+- Domain: `mallikankiit.love`, registered at Namecheap. DNS there has four A records for `@`
+  (185.199.108.153, .109.153, .110.153, .111.153) and a CNAME for `www` to `aman-roy.github.io`.
 - Source repo: https://github.com/aman-roy/wedding-invite (branch `main`)
 - Hosting: GitHub Pages, served from the `gh-pages` branch, which holds only the built files.
   `scripts/deploy.sh` builds the site and force-pushes it there. There is no GitHub Actions
@@ -13,8 +16,9 @@ order; each one ends on a check that must pass before moving on.
 
 A static Next.js export (`output: "export"` in `next.config.ts`): plain HTML, JS and CSS in `out/`,
 no server. The 3D pop-up book is drawn in the browser at load time, so there are no image assets
-to manage. `BASE_PATH` must be `/wedding-invite` for the GitHub Pages build (the site lives under
-that sub-path) and empty for a local preview; the deploy script sets it.
+to manage. The site is served from the root of its own domain, so `BASE_PATH` is empty for both the published
+build and a local preview. (It would be `/wedding-invite` only if the site went back to
+`aman-roy.github.io/wedding-invite/`: run `DOMAIN= scripts/deploy.sh` for that.)
 
 ## 1. Prerequisites
 
@@ -123,12 +127,10 @@ moved, pull first (`git pull --rebase origin main`, same credential flags), re-r
 scripts/deploy.sh
 ```
 
-It rebuilds with `BASE_PATH=/wedding-invite`, adds `.nojekyll` (without it GitHub Pages hides the
-`_next/` folder), and force-pushes `out/` to `gh-pages`. Force-pushing is expected: that branch
-only ever holds the latest build. It prints `deployed: https://aman-roy.github.io/wedding-invite/`.
-
-Note: after this, `out/` contains the base-path build, which does not work in the local preview
-from step 4. Rebuild with `npx next build` before previewing locally again.
+It rebuilds, adds `.nojekyll` (without it GitHub Pages hides the `_next/` folder) and `CNAME`
+(the custom domain; without it GitHub Pages drops the domain), and force-pushes `out/` to
+`gh-pages`. Force-pushing is expected: that branch only ever holds the latest build. It prints
+`deployed: https://mallikankiit.love/`.
 
 **Done when:** the script prints the `deployed:` line.
 
@@ -138,7 +140,7 @@ GitHub Pages takes one to two minutes to publish. Wait, then:
 
 ```bash
 GH_TOKEN="$(gh auth token -u aman-roy)" gh api repos/aman-roy/wedding-invite/pages/builds/latest --jq .status
-curl -s -o /dev/null -w "%{http_code}\n" https://aman-roy.github.io/wedding-invite/
+curl -s -o /dev/null -w "%{http_code}\n" https://mallikankiit.love/
 ```
 
 The first must print `built` (if it prints `building`, wait and retry), the second `200`. Then
@@ -154,8 +156,9 @@ Report the live link and what you checked to the user.
 |---------|---------------|
 | Push refused: "refusing to allow an OAuth App to create or update workflow" | A file under `.github/workflows/` was added. The token can't push workflows: remove it, or ask the user to run `gh auth refresh -u aman-roy -s workflow`. |
 | Push authenticates as the wrong user / 403 | The credential flags were left off, so git used the active account. Use the exact push commands above. |
-| Live site is a blank page, or its JS/CSS return 404 | Built without `BASE_PATH=/wedding-invite`, or `.nojekyll` missing. Deploy with `scripts/deploy.sh` only. |
-| Local preview is blank, with 404s for `/wedding-invite/_next/...` | `out/` is the deploy build. Run `rm -rf out && npx next build` and preview again. |
+| Live site is a blank page, or its JS/CSS return 404 | Built with a `BASE_PATH` set, or `.nojekyll` missing. Deploy with `scripts/deploy.sh` only. |
+| The domain shows a GitHub 404, or the site is back on `aman-roy.github.io/wedding-invite/` | `CNAME` was missing from the published build, so GitHub dropped the domain. Deploy with `scripts/deploy.sh` only, then check `gh api repos/aman-roy/wedding-invite/pages --jq .cname`. |
+| Browser warns the certificate is invalid | DNS at Namecheap changed, or the certificate is still being issued. Check the records listed at the top, then `gh api repos/aman-roy/wedding-invite/pages/health`. |
 | `tsc` errors pointing into `out/` | `out` must stay in `exclude` in `tsconfig.json`. |
 | Pages build status `errored` | Re-run `scripts/deploy.sh`; if it errors again, check `gh api repos/aman-roy/wedding-invite/pages/builds/latest`. |
 | Rooms appear only after a long wait, or not at all | Rooms are drawn in background workers (`lib/bake.worker.ts`), with an automatic fallback to the main thread. Check the browser console for errors from the worker. |
