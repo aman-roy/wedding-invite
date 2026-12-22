@@ -11,12 +11,12 @@ OWNER="${REPO%%/*}"
 cd "$(dirname "$0")/.."
 rm -rf out
 if [ -n "$DOMAIN" ]; then
-  BASE_PATH="" npx next build
+  SITE_URL="https://$DOMAIN/" BASE_PATH="" npx next build
   # GitHub Pages reads the custom domain from this file; without it the domain is dropped
   echo "$DOMAIN" > out/CNAME
   URL="https://$DOMAIN/"
 else
-  BASE_PATH="/$NAME" npx next build
+  SITE_URL="https://$OWNER.github.io/$NAME/" BASE_PATH="/$NAME" npx next build
   URL="https://$OWNER.github.io/$NAME/"
 fi
 touch out/.nojekyll

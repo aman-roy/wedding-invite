@@ -134,6 +134,14 @@ It rebuilds, adds `.nojekyll` (without it GitHub Pages hides the `_next/` folder
 
 **Done when:** the script prints the `deployed:` line.
 
+### The link preview (WhatsApp, iMessage…)
+
+Sharing the link shows `public/og.jpg`, an invitation card, with the title and description set in
+`app/layout.tsx`. The card is drawn from `scripts/og.html` with the wording from `lib/wedding.ts`.
+If the names, date or places change, run `scripts/og.sh` (needs chromium and ImageMagick), look at
+`public/og.jpg`, commit it, and deploy. WhatsApp remembers a link's preview for a while: to see a
+new one straight away, share the link with something added, e.g. `https://mallikankiit.love/?v=2`.
+
 ## 7. Verify the live site
 
 GitHub Pages takes one to two minutes to publish. Wait, then:

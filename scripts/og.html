@@ -1,0 +1,145 @@
+<!doctype html>
+<!-- The link-preview image (public/og.jpg), drawn as an invitation card. Rendered by scripts/og.sh;
+     the wording is filled in from lib/wedding.ts by that script through the URL (?h=..&a=..&b=..&l1=..&l2=..&l3=..). -->
+<html lang="en">
+<meta charset="utf-8" />
+<style>
+  @font-face { font-family: Fraunces; font-weight: 500; src: url("../node_modules/@fontsource/fraunces/files/fraunces-latin-500-normal.woff2"); }
+  @font-face { font-family: Fraunces; font-weight: 500; font-style: italic; src: url("../node_modules/@fontsource/fraunces/files/fraunces-latin-500-italic.woff2"); }
+  @font-face { font-family: Fraunces; font-weight: 700; src: url("../node_modules/@fontsource/fraunces/files/fraunces-latin-700-normal.woff2"); }
+  :root { --ink: #c4161c; --paper: #ecebe7; }
+  html, body { margin: 0; }
+  body {
+    position: relative;
+    width: 1200px;
+    height: 630px;
+    overflow: hidden;
+    color: var(--ink);
+    font-family: Fraunces, Georgia, serif;
+    background-color: var(--paper);
+    background-image:
+      radial-gradient(ellipse at 50% 45%, rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0) 62%),
+      radial-gradient(ellipse at 50% 50%, rgba(0, 0, 0, 0) 55%, rgba(60, 50, 30, 0.1) 100%),
+      url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='260' height='260'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.35  0 0 0 0 0.3  0 0 0 0 0.22  0 0 0 0.09 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  }
+  svg { display: block; overflow: visible; }
+  .line { fill: none; stroke: var(--ink); stroke-width: 1.3; stroke-linecap: round; }
+  .shape { stroke: var(--ink); stroke-width: 1; }
+  .strands, .rangoli { position: absolute; left: 0; }
+  .strands { top: 0; width: 200px; }
+  .rangoli { bottom: 0; width: 250px; }
+  .right { left: auto; right: 0; transform: scaleX(-1); }
+  .petal { position: absolute; border: 1px solid var(--ink); border-radius: 80% 20% 80% 20%; }
+
+  /* the card: everything that matters sits inside the middle square, which is all some previews show */
+  .card {
+    position: absolute;
+    left: 50%;
+    top: 34px;
+    width: 556px;
+    height: 562px;
+    margin-left: -278px;
+    box-sizing: border-box;
+    border: 3px solid var(--ink);
+    border-radius: 278px 278px 6px 6px;
+    background: #fbf3ea;
+    box-shadow: 0 22px 44px rgba(80, 30, 30, 0.16);
+  }
+  .card::before {
+    content: "";
+    position: absolute;
+    inset: 11px;
+    border: 1.6px solid var(--ink);
+    border-radius: 266px 266px 3px 3px;
+  }
+  .inner { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; text-align: center; }
+  .crest { margin-top: 44px; width: 84px; }
+  .hosts { margin-top: 12px; font-size: 21px; font-style: italic; font-weight: 500; }
+  .name { font-size: 78px; font-weight: 700; line-height: 1; letter-spacing: -0.5px; }
+  .name.a { margin-top: 20px; }
+  .amp { display: flex; align-items: center; gap: 14px; margin: 5px 0 1px; font-size: 34px; font-style: italic; font-weight: 500; line-height: 1; }
+  .amp i { display: block; width: 74px; height: 0; border-top: 1.4px solid var(--ink); opacity: 0.7; }
+  .ask { margin-top: 20px; font-size: 21px; font-style: italic; font-weight: 500; }
+  .rule { margin-top: 15px; width: 250px; }
+  .date { margin-top: 13px; font-size: 31px; font-weight: 700; letter-spacing: 0.2px; }
+  .more { margin-top: 8px; font-size: 19px; font-weight: 500; opacity: 0.9; }
+</style>
+<body>
+  <div class="strands" id="sl"></div>
+  <div class="strands right" id="sr"></div>
+  <div class="rangoli" id="rl"></div>
+  <div class="rangoli right" id="rr"></div>
+  <div id="petals"></div>
+
+  <div class="card">
+    <div class="inner">
+      <div class="crest" id="crest"></div>
+      <div class="hosts" id="h"></div>
+      <div class="name a" id="a"></div>
+      <div class="amp"><i></i>&amp;<i></i></div>
+      <div class="name" id="b"></div>
+      <div class="ask" id="l1"></div>
+      <div class="rule" id="rule"></div>
+      <div class="date" id="l2"></div>
+      <div class="more" id="l3"></div>
+    </div>
+  </div>
+
+  <script>
+    // The same marigold strands, rangoli and petals as components/Backdrop.tsx, at full strength.
+    const MARIGOLD = ["#f4a43b", "#f7c948", "#f08a3c"], ROSE = "#e88aa0", LEAF = "#a9cf98";
+    const n = (v) => v.toFixed(1);
+
+    function strands() {
+      const lens = [330, 262, 200, 144, 96];
+      const xs = lens.map((_, i) => 16 + i * 32);
+      let s = "";
+      xs.slice(0, -1).forEach((x) => (s += `<path class="line" d="M${x} 2 Q ${x + 16} 20 ${x + 32} 2"/>`));
+      lens.forEach((L, i) => {
+        const x = xs[i];
+        s += `<path class="line" d="M${x} -4 V ${L}"/>`;
+        for (let y = 16, k = 0; y < L - 10; y += 17, k++) s += `<circle class="shape" cx="${x}" cy="${y}" r="6.4" fill="${MARIGOLD[(k + i) % 3]}"/>`;
+        s += `<path class="shape" fill="${i % 2 ? ROSE : LEAF}" d="M${x} ${L - 4} C ${x + 9} ${L + 6} ${x + 7} ${L + 18} ${x} ${L + 24} C ${x - 7} ${L + 18} ${x - 9} ${L + 6} ${x} ${L - 4} Z"/>`;
+        s += `<path class="line" d="M${x - 4} ${L + 24} V ${L + 36} M${x} ${L + 24} V ${L + 40} M${x + 4} ${L + 24} V ${L + 36}"/>`;
+      });
+      return `<svg viewBox="0 0 170 380">${s}</svg>`;
+    }
+
+    function rangoli() {
+      const C = 200;
+      const at = (r, deg) => { const a = (deg * Math.PI) / 180; return `${n(Math.cos(a) * r)} ${n(C - Math.sin(a) * r)}`; };
+      const petal = (deg, r0, r1, half) => { const rm = r0 + (r1 - r0) * 0.5; return `M${at(r0, deg)} Q ${at(rm, deg - half)} ${at(r1, deg)} Q ${at(rm, deg + half)} ${at(r0, deg)} Z`; };
+      const arc = (r) => `M${at(r, 0)} A ${r} ${r} 0 0 0 ${at(r, 90)}`;
+      const ring = (count, r0, r1, half, fill) => Array.from({ length: count }, (_, k) => `<path class="shape" fill="${fill(k)}" d="${petal(((k + 0.5) * 90) / count, r0, r1, half)}"/>`).join("");
+      const dots = (count, r, size, fill) => Array.from({ length: count }, (_, k) => { const [x, y] = at(r, ((k + 0.5) * 90) / count).split(" "); return `<circle class="shape" cx="${x}" cy="${y}" r="${size}" fill="${fill}"/>`; }).join("");
+      return `<svg viewBox="0 0 200 200">${ring(7, 104, 158, 8.5, (k) => (k % 2 ? ROSE : MARIGOLD[1]))}${dots(14, 172, 3.2, MARIGOLD[0])}<path class="line" d="${arc(98)}"/>${dots(9, 88, 3.6, ROSE)}<path class="line" d="${arc(78)}"/>${ring(5, 34, 74, 11, (k) => MARIGOLD[k % 3])}<circle class="shape" cx="0" cy="${C}" r="28" fill="${ROSE}"/><circle class="line" cx="0" cy="${C}" r="16"/></svg>`;
+    }
+
+    // A small lotus above the wording.
+    function crest() {
+      const p = (rot, fill, len, half) => `<path class="shape" fill="${fill}" transform="rotate(${rot} 50 62)" d="M50 62 C ${50 - half} ${62 - len * 0.45} ${50 - half * 0.6} ${62 - len * 0.85} 50 ${62 - len} C ${50 + half * 0.6} ${62 - len * 0.85} ${50 + half} ${62 - len * 0.45} 50 62 Z"/>`;
+      return `<svg viewBox="0 0 100 70">${p(-74, MARIGOLD[1], 40, 11)}${p(74, MARIGOLD[1], 40, 11)}${p(-46, ROSE, 47, 12)}${p(46, ROSE, 47, 12)}${p(-22, MARIGOLD[0], 52, 12)}${p(22, MARIGOLD[0], 52, 12)}${p(0, ROSE, 56, 12)}<path class="line" d="M14 66 H 86"/></svg>`;
+    }
+
+    // A thin rule with a marigold in the middle.
+    const rule = () => `<svg viewBox="0 0 250 14"><path class="line" d="M4 7 H 108 M142 7 H 246"/><circle class="shape" cx="125" cy="7" r="5.6" fill="${MARIGOLD[0]}"/><circle class="shape" cx="111" cy="7" r="3" fill="${ROSE}"/><circle class="shape" cx="139" cy="7" r="3" fill="${ROSE}"/></svg>`;
+
+    // Loose petals in the margins: [x, y, turn, colour, size].
+    const PETALS = [
+      [232, 150, 30, MARIGOLD[0], 15], [276, 300, -40, ROSE, 12], [216, 392, 70, MARIGOLD[1], 13], [286, 520, -20, ROSE, 13],
+      [958, 132, -35, MARIGOLD[1], 13], [912, 286, 55, MARIGOLD[2], 12], [978, 404, 15, ROSE, 14], [906, 532, -60, MARIGOLD[0], 13],
+    ];
+
+    const $ = (id) => document.getElementById(id);
+    $("sl").innerHTML = $("sr").innerHTML = strands();
+    $("rl").innerHTML = $("rr").innerHTML = rangoli();
+    $("crest").innerHTML = crest();
+    $("rule").innerHTML = rule();
+    $("petals").innerHTML = PETALS.map(([x, y, rot, c, s]) => `<span class="petal" style="left:${x}px;top:${y}px;width:${s}px;height:${n(s * 0.62)}px;rotate:${rot}deg;background:${c}"></span>`).join("");
+
+    const q = new URLSearchParams(location.search);
+    const text = { h: "Together with their families", a: "Ankiit", b: "Mallika", l1: "invite you to their wedding", l2: "10 February 2027", l3: "Pathankot & Pune" };
+    for (const k in text) $(k).textContent = q.get(k) ?? text[k];
+  </script>
+</body>
+</html>
