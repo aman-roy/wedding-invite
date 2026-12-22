@@ -52,15 +52,6 @@ export const WEDDING = {
       ...GREEN_GATE,
       dress: DRESS,
     },
-    {
-      key: "reception",
-      name: "Reception",
-      tagline: "Dinner, cake and one last dance",
-      start: "2027-02-10T20:00",
-      end: "2027-02-10T23:59",
-      ...GREEN_GATE,
-      dress: DRESS,
-    },
   ] satisfies WeddingEvent[],
 };
 

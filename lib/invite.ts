@@ -5,7 +5,7 @@ import type { Pt, Sketch } from "./sketch";
 import { isoLayers, WHITE, type Iso } from "./iso";
 import { look, tint } from "./style";
 import type { Room } from "./rooms";
-import { F, almondLeaf, cloud, fairyLights, flower, planks, scallopRug, soft, sparkle, tapedPhoto, tiles } from "./rooms";
+import { F, almondLeaf, cloud, flower, planks, scallopRug, soft, sparkle, tapedPhoto, tiles } from "./rooms";
 import { WEDDING, fmtDay, fmtTime, getGuest, type WeddingEvent } from "./wedding";
 import { people, type Person } from "./people";
 
@@ -104,14 +104,6 @@ function inviteCard(s: Sketch, e: WeddingEvent, x: number, y: number, w: number,
   s.blob(cx, y + 0.005, 0.012, 0.012, tint("#f6a99a"), { w: 1.6 });
 }
 
-/** Framed photo of the couple (two little stick portraits). */
-function couplePhoto(s: Sketch, x: number, y: number, w: number, h: number, rot = 0) {
-  tapedPhoto(s, x, y, w, h, rot);
-  s.stroke(s.ellipsePts(x + w * 0.34, y + h * 0.88, w * 0.16, h * 0.2, Math.PI, Math.PI * 2, 10), { w: 1.4 });
-  s.circle(x + w * 0.34, y + h * 0.5, w * 0.09, { w: 1.3 });
-  s.circle(x + w * 0.62, y + h * 0.42, w * 0.07, { w: 1.3 });
-}
-
 function wash(s: Sketch, c: string) {
   if (look.color) s.washAll(tint(c), 1);
 }
@@ -175,17 +167,6 @@ const VAR_CROWD: Person[] = [
   { at: [0.6, 0.82], wear: "kurta", top: "#cfe0f7", bottom: "#fffaf0", vest: "#5b6aa8", head: "short", moustache: true, arms: [[-0.03, 0.56], [0.04, 0.57]] },
   { at: [0.62, 0.24], wear: "saree", top: "#f7c948", bottom: "#b98ad6", accent: "#d9b5ea", head: "bun", grey: true, arms: [[-0.2, 0.9], null], hold: [0, "petals"], h: 0.38 },
   { at: [0.95, 0.28], wear: "kurta", top: "#f7c948", bottom: "#fffaf0", head: "turban", hat: "#f08a3c", moustache: true, dhol: true, skin: 1 },
-];
-
-/** Reception: one last dance, glasses raised. */
-const REC_DANCE: Person[] = [
-  { at: [0.34, 0.42], wear: "suit", top: "#6a7299", bottom: "#6a7299", accent: "#f7ccd6", head: "short", groom: true, arms: [null, [0.2, 0.52]] },
-  { at: [0.46, 0.3], wear: "lehenga", top: "#f5e3b0", bottom: "#f3b9c6", accent: "#fbefd9", head: "bun", bride: true, skin: 2, h: 0.4, arms: [[-0.2, 0.5], null] },
-];
-const REC_CROWD: Person[] = [
-  { at: [0.9, 0.56], wear: "saree", top: "#f5e3b0", bottom: "#8fb5e8", accent: "#c5daf5", head: "plait", arms: [[-0.18, 0.72], null], hold: [0, "glass"], skin: 1, h: 0.4 },
-  { at: [0.97, 0.4], wear: "suit", top: "#a9a3b8", bottom: "#a9a3b8", accent: "#d9435c", head: "short", grey: true, moustache: true, arms: [null, [0.19, 0.76]], hold: [1, "glass"] },
-  { at: [0.8, 0.82], wear: "suit", top: "#cfe0f7", bottom: "#8a93b8", accent: "#f4a43b", head: "short", child: true, arms: [[-0.2, 0.74], [0.2, 0.74]] },
 ];
 
 // ---------------------------------------------------------------------------
@@ -427,240 +408,6 @@ function drapePanel(s: Sketch, x: number, top: number, w: number, c: string) {
   s.stroke(soft(pts, 2), { closed: true, w: 2 });
   s.line(x + w * 0.5, top + 0.02, x + w * 0.5, 0.95, { w: 1, alpha: 0.6 });
 }
-
-const REC = {
-  wall: "#f6f1e7",
-  floor: "#e9e1d3",
-  accent: "#efe2c4",
-  cloth: "#fffaf0",
-  cake: "#fbefd9",
-  glass: "#dcebfa",
-  sofa: "#f3dccd",
-  blush: "#f7ccd6",
-  champagne: "#f5e3b0",
-  gift: ["#f7ccd6", "#cfe0f7", "#f5e3b0"],
-  runner: "#f6d6d0",
-};
-
-function chandelier(s: Sketch, x: number, y: number, w: number) {
-  s.line(x, 0, x, y, { w: 1.6 });
-  if (look.color) s.glow(x, y + w * 0.3, w * 1.4, "#ffe39a", 0.5);
-  const arms: Pt[] = [...s.ellipsePts(x, y + w * 0.2, w, w * 0.28, 0, Math.PI, 14)];
-  s.stroke(arms, { w: 2 });
-  s.stroke(s.ellipsePts(x, y + w * 0.05, w * 0.6, w * 0.18, 0, Math.PI, 12), { w: 1.6 });
-  for (const t of [-1, -0.5, 0, 0.5, 1]) {
-    const cx = x + t * w;
-    const cy = y + w * 0.2 + Math.sqrt(Math.max(0, 1 - t * t)) * w * 0.28;
-    s.rect(cx - 0.006, cy - 0.04, 0.012, 0.04, { w: 1.2 });
-    s.blob(cx, cy - 0.052, 0.006, 0.01, tint("#ffd56b"), { w: 1 });
-    for (let k = 0; k < 2; k++) s.blob(cx, cy + 0.015 + k * 0.018, 0.005, 0.008, tint(REC.glass), { w: 1 });
-  }
-}
-
-/** A floral arch on the wall behind the couple's seat, with their initials on a little sign. */
-function floralArch(s: Sketch, x0: number, x1: number, top: number) {
-  const cx = (x0 + x1) / 2;
-  const rx = (x1 - x0) / 2;
-  const arch: Pt[] = [[x0, 0.98], ...s.ellipsePts(cx, top + rx * 0.9, rx, rx * 0.9, Math.PI, Math.PI * 2, 24), [x1, 0.98]];
-  s.stroke(arch, { w: 2.4 });
-  const ring = s.ellipsePts(cx, top + rx * 0.9, rx, rx * 0.9, Math.PI, Math.PI * 2, 22);
-  const path: Pt[] = [
-    ...Array.from({ length: 8 }, (_, i) => [x0, 0.98 - i * ((0.98 - top - rx * 0.9) / 8)] as Pt),
-    ...ring,
-    ...Array.from({ length: 8 }, (_, i) => [x1, top + rx * 0.9 + i * ((0.98 - top - rx * 0.9) / 8)] as Pt),
-  ];
-  path.forEach(([x, y], i) => {
-    if (i % 3 === 1) almondLeaf(s, x + (i % 2 ? 0.015 : -0.015), y, 0.016, i % 2 ? 0.9 : -0.9, LEAF);
-  });
-  path.forEach(([x, y], i) => {
-    if (i % 2 === 0) flower(s, x, y, 0.011, i % 4 === 0 ? REC.blush : "#fffaf0");
-  });
-  // the sign
-  const sign = s.rectPts(cx - 0.08, top + rx * 0.55, 0.16, 0.08);
-  s.sticker(sign, 3, 0.18, tint("#fffaf0"));
-  s.stroke(sign, { closed: true, w: 1.8 });
-  s.text(WEDDING.initials, cx, top + rx * 0.55 + 0.04, 0.05);
-  s.line(cx - 0.05, top + rx * 0.55, cx - 0.03, top + rx * 0.4, { w: 1 });
-  s.line(cx + 0.05, top + rx * 0.55, cx + 0.03, top + rx * 0.4, { w: 1 });
-}
-
-/** A bunch of balloons on strings. */
-function balloons(s: Sketch, x: number, y: number) {
-  const list: [number, number, string][] = [
-    [-0.03, -0.05, REC.blush],
-    [0.03, -0.07, "#fffaf0"],
-    [0.0, -0.11, REC.champagne],
-    [0.05, -0.02, REC.blush],
-  ];
-  for (const [dx, dy] of list) s.stroke([[x, y + 0.12], [x + dx * 0.6, y + 0.05], [x + dx, y + dy + 0.03]], { w: 1 });
-  for (const [dx, dy, c] of list) {
-    const b = s.ellipsePts(x + dx, y + dy, 0.026, 0.032);
-    s.sticker(b, 2, 0.14, tint(c));
-    s.stroke(b, { closed: true, w: 1.6 });
-    s.line(x + dx - 0.01, y + dy - 0.015, x + dx - 0.005, y + dy - 0.022, { w: 1.4, alpha: 0.7 });
-  }
-}
-
-const reception: Room = {
-  name: "reception",
-  mood: ev("reception").tagline,
-  left(s) {
-    wash(s, REC.wall);
-    for (const x of [0.06, 0.78]) {
-      const win: Pt[] = [[x, 0.86], [x, 0.44], ...s.ellipsePts(x + 0.08, 0.44, 0.08, 0.1, Math.PI, Math.PI * 2, 10), [x + 0.16, 0.86]];
-      s.sticker(win, 5, 0.18, tint(REC.glass));
-      s.stroke(win, { closed: true, w: 2.4 });
-      s.line(x + 0.08, 0.36, x + 0.08, 0.86, { w: 1.6 });
-      s.line(x, 0.62, x + 0.16, 0.62, { w: 1.6 });
-    }
-    floralArch(s, 0.33, 0.67, 0.34);
-    chandelier(s, 0.5, 0.12, 0.12);
-    balloons(s, 0.94, 0.32);
-  },
-  right(s) {
-    wash(s, REC.wall);
-    fairyLights(s, 0.02, 0.98, 0.06, 0.05);
-    inviteCard(s, ev("reception"), 0.28, 0.14, 0.44, 0.42, REC.accent);
-    couplePhoto(s, 0.06, 0.26, 0.13, 0.16, -0.03);
-    couplePhoto(s, 0.8, 0.2, 0.12, 0.14, 0.05);
-    balloons(s, 0.12, 0.62);
-  },
-  floor(s) {
-    if (look.color) s.washAll(tint(REC.floor), 1);
-    tiles(s, 5, 0.4);
-    for (let i = 0; i < 20; i++) {
-      const x = s.r();
-      const y = s.r();
-      s.line(x, y, x + 0.05, y + 0.02, { w: 1, alpha: 0.25 });
-    }
-    // an aisle runner up to the couple's seat, edged with petals
-    const run = [F(0.26, 0.42), F(1.0, 0.42), F(1.0, 0.58), F(0.26, 0.58)];
-    s.sticker(run, 2, 0.1, tint(REC.runner));
-    s.stroke(run, { closed: true, w: 1.6 });
-    for (let a = 0.3; a < 1; a += 0.06)
-      for (const b of [0.4, 0.6]) {
-        const [px, py] = F(a, b);
-        s.blob(px, py, 0.008, 0.006, tint(REC.blush), { w: 1 });
-      }
-    s.shadow(s.ellipsePts(...F(0.14, 0.14), 0.1, 0.1), 0.22, 14);
-    s.shadow([F(0.04, 0.34), F(0.2, 0.34), F(0.2, 0.66), F(0.04, 0.66)], 0.22, 14);
-    s.shadow(s.ellipsePts(...F(0.42, 0.78), 0.17, 0.14), 0.22, 16);
-    footShadows(s, [...REC_DANCE, ...REC_CROWD]);
-  },
-  popups: isoLayers([
-    (iso) => {
-      // cake table in the corner with a three-tier cake and a cake topper
-      iso.cyl(0.14, 0.14, 0, 0.1, 0.22, WHITE, { color: REC.cloth });
-      iso.cyl(0.14, 0.14, 0.22, 0.07, 0.07, WHITE, { color: REC.cake });
-      iso.cyl(0.14, 0.14, 0.29, 0.052, 0.06, WHITE, { color: REC.cake });
-      iso.cyl(0.14, 0.14, 0.35, 0.036, 0.05, WHITE, { color: REC.cake });
-      iso.at([0.14, 0.14, 0.4], (s, [x, y], u) => {
-        s.blob(x - 0.01 * u, y - 0.012 * u, 0.012 * u, 0.012 * u, tint("#f6b7aa"), { w: 1.3, mask: true });
-        s.blob(x + 0.012 * u, y - 0.008 * u, 0.01 * u, 0.01 * u, tint(REC.blush), { w: 1.3, mask: true });
-        s.line(x - 0.008 * u, y - 0.02 * u, x - 0.008 * u, y - 0.06 * u, { w: 1.2, mask: true });
-        s.line(x + 0.008 * u, y - 0.02 * u, x + 0.008 * u, y - 0.06 * u, { w: 1.2, mask: true });
-        s.text(WEDDING.initials.replace(/ /g, ""), x, y - 0.07 * u, 0.026 * u);
-        s.maskFill(s.rectPts(x - 0.022 * u, y - 0.085 * u, 0.044 * u, 0.03 * u));
-      });
-      // the couple's loveseat under the floral arch
-      iso.box(0.04, 0.36, 0, 0.16, 0.3, 0.12, WHITE, { color: REC.sofa });
-      iso.box(0.03, 0.34, 0.12, 0.05, 0.34, 0.2, WHITE, { color: REC.sofa });
-      iso.box(0.04, 0.33, 0, 0.16, 0.04, 0.19, WHITE, { color: REC.sofa });
-      iso.box(0.04, 0.65, 0, 0.16, 0.04, 0.19, WHITE, { color: REC.sofa });
-      iso.box(0.08, 0.4, 0.12, 0.05, 0.1, 0.08, WHITE, { color: REC.blush });
-      iso.box(0.08, 0.53, 0.12, 0.05, 0.1, 0.08, WHITE, { color: REC.champagne });
-      // a champagne tower on a little round table by the right wall
-      iso.cyl(0.52, 0.1, 0, 0.07, 0.2, WHITE, { r2: 0.07, color: REC.cloth });
-      iso.at([0.52, 0.1, 0.2], (s, [x, y], u) => {
-        const coupe = (cx: number, cy: number) => {
-          const bowl: Pt[] = [[cx - 0.016 * u, cy - 0.022 * u], [cx + 0.016 * u, cy - 0.022 * u], [cx + 0.004 * u, cy - 0.008 * u], [cx - 0.004 * u, cy - 0.008 * u]];
-          s.shape(bowl, tint(REC.champagne), { mask: true, w: 1.2 });
-          s.line(cx, cy - 0.008 * u, cx, cy, { w: 1.1, mask: true });
-          s.line(cx - 0.008 * u, cy, cx + 0.008 * u, cy, { w: 1.1, mask: true });
-        };
-        for (const [n, row] of [
-          [4, 0],
-          [3, 1],
-          [2, 2],
-          [1, 3],
-        ])
-          for (let i = 0; i < n; i++) coupe(x + (i - (n - 1) / 2) * 0.034 * u, y - row * 0.026 * u);
-        for (let k = 0; k < 4; k++) s.circle(x + (k - 1.5) * 0.02 * u, y - 0.12 * u - (k % 2) * 0.01 * u, 0.003 * u, { w: 1, mask: true });
-      });
-      // gift table with wrapped presents
-      iso.box(0.62, 0.04, 0, 0.3, 0.14, 0.2, WHITE, { color: REC.cloth });
-      const gifts: [number, number, number, number, number][] = [
-        [0.64, 0.06, 0.08, 0.08, 0.08],
-        [0.74, 0.07, 0.07, 0.07, 0.11],
-        [0.83, 0.06, 0.07, 0.08, 0.06],
-      ];
-      gifts.forEach(([a, b, da, db, h], i) => {
-        iso.box(a, b, 0.2, da, db, h, WHITE, { color: REC.gift[i] });
-        iso.line([a + da / 2, b, 0.2 + h], [a + da / 2, b + db, 0.2 + h], { w: 1.6 });
-        iso.line([a, b + db / 2, 0.2 + h], [a + da, b + db / 2, 0.2 + h], { w: 1.6 });
-        iso.line([a + da / 2, b + db, 0.2], [a + da / 2, b + db, 0.2 + h], { w: 1.6 });
-        iso.at([a + da / 2, b + db / 2, 0.2 + h], (s, [x, y], u) => {
-          s.stroke(s.ellipsePts(x - 0.012 * u, y - 0.008 * u, 0.012 * u, 0.008 * u), { closed: true, w: 1.3, mask: true });
-          s.stroke(s.ellipsePts(x + 0.012 * u, y - 0.008 * u, 0.012 * u, 0.008 * u), { closed: true, w: 1.3, mask: true });
-        });
-      });
-      // the couple, dancing
-      people(iso, REC_DANCE);
-    },
-    (iso) => {
-      // round dinner table with gold chairs, plates, glasses and a tall centrepiece
-      const TX = 0.42;
-      const TY = 0.78;
-      const chair = (a: number, b: number, ang: number) => {
-        const ca = TX + Math.cos(ang) * 0.21;
-        const cb = TY + Math.sin(ang) * 0.21;
-        for (const [da, db] of [
-          [-0.025, -0.025],
-          [0.025, -0.025],
-          [-0.025, 0.025],
-          [0.025, 0.025],
-        ])
-          iso.line([ca + da, cb + db, 0], [ca + da, cb + db, 0.13], { w: 1.8 });
-        iso.box(ca - 0.032, cb - 0.032, 0.13, 0.064, 0.064, 0.018, WHITE, { color: GOLD });
-        // back on the side away from the table
-        const ba = ca + Math.cos(ang) * 0.03;
-        const bb = cb + Math.sin(ang) * 0.03;
-        const pa = -Math.sin(ang) * 0.028;
-        const pb = Math.cos(ang) * 0.028;
-        iso.box(Math.min(ba - pa, ba + pa) - 0.006, Math.min(bb - pb, bb + pb) - 0.006, 0.148, Math.abs(2 * pa) + 0.012, Math.abs(2 * pb) + 0.012, 0.15, WHITE, { color: GOLD });
-        return [a, b];
-      };
-      // chairs behind the table first
-      chair(0, 0, Math.PI * 1.25);
-      chair(0, 0, Math.PI * 0.75);
-      chair(0, 0, Math.PI * 1.75);
-      // the table
-      iso.cyl(TX, TY, 0, 0.15, 0.25, WHITE, { r2: 0.14, color: REC.cloth });
-      for (const a of [0.2, 1.8, 3.4, 5.0]) {
-        const px = TX + Math.cos(a) * 0.095;
-        const py = TY + Math.sin(a) * 0.095;
-        iso.disc(px, py, 0.252, 0.028, WHITE, { w: 1.3 });
-        iso.cyl(px + Math.cos(a + 0.6) * 0.04, py + Math.sin(a + 0.6) * 0.04, 0.25, 0.008, 0.035, WHITE, { r2: 0.012, color: REC.glass });
-      }
-      iso.cyl(TX, TY, 0.25, 0.014, 0.1, WHITE, { r2: 0.02, color: REC.glass });
-      iso.at([TX, TY, 0.35], (s, [x, y], u) => {
-        for (const [dx, dy] of [
-          [-0.03, 0],
-          [0.03, -0.005],
-          [0, -0.03],
-          [-0.015, -0.018],
-          [0.018, -0.022],
-        ])
-          flower(s, x + dx * u, y + dy * u, 0.011 * u, REC.blush, true);
-        almondLeaf(s, x - 0.05 * u, y + 0.01 * u, 0.018 * u, -1.2, LEAF, true);
-        almondLeaf(s, x + 0.05 * u, y + 0.01 * u, 0.018 * u, 1.2, LEAF, true);
-      });
-      // the chair in front
-      chair(0, 0, Math.PI * 0.25);
-    },
-    (iso) => people(iso, REC_CROWD),
-  ]),
-};
 
 // ---------------------------------------------------------------------------
 // two families: Punjabi (phulkari, dhol) and Bihari / Mithila (madhubani fish and lotus, the red
@@ -997,7 +744,7 @@ const varmala: Room = {
   ]),
 };
 
-export const ROOMS: Room[] = [engagement, haldi, varmala, reception];
+export const ROOMS: Room[] = [engagement, haldi, varmala];
 
 // ---------------------------------------------------------------------------
 // covers
