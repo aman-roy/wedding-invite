@@ -31,6 +31,7 @@ export default function Experience() {
   const [card, setCard] = useState<string | null>(null); // event key whose invite card is open
   const writing = card !== null;
   const drag = useRef({ x: 0, startX: 0, active: false });
+  const tapRoom = useRef<(() => void) | null>(null); // opens the card of the room in front
 
   // The song (public/song.mp3, 50 seconds): starts on the tap that opens the invite and loops.
   const song = useRef<HTMLAudioElement | null>(null);
@@ -157,7 +158,15 @@ export default function Experience() {
     book.dragging = false;
     book.target = Math.round(book.f);
     setRoom(logicalOf(book.target));
+    // a tap (not a drag) anywhere on the open book opens that room's invite card
+    if (moved < 6 && !writing) tapRoom.current?.();
   };
+
+  const onSpot = useCallback((li: number) => {
+    // move in on the invite card, then hold it up close
+    book.zoomTarget = 1;
+    setTimeout(() => setCard(ROOMS[li].name), 380);
+  }, []);
 
   const current = ROOMS[room];
 
@@ -172,17 +181,14 @@ export default function Experience() {
         </button>
       </header>
 
-      <div className="canvas-wrap" onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp} onDoubleClick={() => setBookOpen(!open)}>
+      <div className="canvas-wrap" onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}>
         {tex && (
           <Canvas orthographic flat linear dpr={[1, 2]} camera={{ position: [0, 2, 10], zoom: 200, near: 0.1, far: 100 }} gl={{ alpha: true, antialias: true }}>
             <Book
               tex={tex}
               version={roomsReady ? 1 : 0}
-              onSpot={(li) => {
-                // move in on the invite card, then hold it up close
-                book.zoomTarget = 1;
-                setTimeout(() => setCard(ROOMS[li].name), 380);
-              }}
+              onSpot={onSpot}
+              tapRef={tapRoom}
             />
             <ContactShadows position={[0, -0.04, 0]} scale={5} resolution={512} far={1.4} blur={2.4} opacity={0.32} color="#2a2350" frames={Infinity} />
           </Canvas>
@@ -211,12 +217,12 @@ export default function Experience() {
         {!tex ? null : open ? (
           <>
             <div className="room-name">{eventByKey(current.name)?.name ?? current.name}</div>
-            <div className="room-mood">{eventByKey(current.name) ? `${fmtDay(eventByKey(current.name)!.start)} · Tap the card` : ""}</div>
+            <div className="room-mood">{eventByKey(current.name) ? `${fmtDay(eventByKey(current.name)!.start)} · Tap for the details` : ""}</div>
           </>
         ) : (
-          <div className="room-mood tap-prompt" key={pending ? `wait${tick}` : "tap"}>
+          <button type="button" className="room-mood tap-prompt" key={pending ? `wait${tick}` : "tap"} onClick={() => setBookOpen(true)}>
             {pending ? OPENING[tick % OPENING.length] : "Tap to open the invite"}
-          </div>
+          </button>
         )}
       </footer>
       {card && eventByKey(card) && (

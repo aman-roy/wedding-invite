@@ -92,8 +92,8 @@ python3 -m http.server 4180 --bind 127.0.0.1 -d out
 ```
 
 Open http://127.0.0.1:4180/ and walk through it: the cover appears with "Tap to open the invite";
-tapping unfolds the book; the arrows and music button appear only after it opens; every room shows
-its invite card; tapping a card opens the details. Add `?to=the%20sharma%20family` to check the
+tapping the book or that line unfolds the book; the arrows and music button appear only after it opens; every room shows
+its invite card; tapping anywhere on an open room opens its details. Add `?to=the%20sharma%20family` to check the
 guest name on the cover. If you have a headless browser, take screenshots of the cover and each
 room and look at them; if you don't, at least fetch the page and confirm any changed text appears.
 

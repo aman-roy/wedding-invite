@@ -985,6 +985,15 @@ textarea {
 }
 
 .tap-prompt {
+  /* a button: tapping the prompt opens the invite, like tapping the book */
+  display: inline-block;
+  pointer-events: auto;
+  cursor: pointer;
+  border: 0;
+  padding: 4px 12px;
+  background: none;
+  color: inherit;
+  font: inherit;
   font-size: 24px;
   opacity: 0.85;
   animation: fade-in 0.8s ease both, breathe 2.4s ease-in-out 0.8s infinite;
